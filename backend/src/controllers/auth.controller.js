@@ -40,9 +40,7 @@ export const login = async (req, res) => {
 };
 
 export const refresh = async (req, res) => {
-  const session = await authService.refresh(
-    req.cookies.refreshToken
-  );
+  const session = await authService.refresh(req.cookies.refreshToken);
 
   setRefreshCookie(res, session);
 
@@ -66,9 +64,7 @@ export const logout = async (req, res) => {
 };
 
 export const me = async (req, res) => {
-  const user = await authService.getCurrentUser(
-    req.user.id
-  );
+  const user = await authService.getCurrentUser(req.user.id);
 
   res.status(200).json({
     success: true,

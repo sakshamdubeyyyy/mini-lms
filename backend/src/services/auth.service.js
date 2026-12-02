@@ -1,13 +1,9 @@
-
 import jwt from "jsonwebtoken";
 import prisma from "../config/database.js";
 
 import { ApiError } from "../utils/api-error.js";
 
-import {
-  hashPassword,
-  comparePassword,
-} from "../utils/password.js";
+import { hashPassword, comparePassword } from "../utils/password.js";
 
 import {
   generateAccessToken,
@@ -25,11 +21,7 @@ const safeUserSelect = {
 };
 
 // Student registration
-export const register = async ({
-  name,
-  email,
-  password,
-}) => {
+export const register = async ({ name, email, password }) => {
   const existingUser = await prisma.user.findUnique({
     where: { email },
   });
@@ -93,10 +85,7 @@ export const login = async ({ email, password }) => {
     throw new ApiError(401, "Invalid email or password");
   }
 
-  const isPasswordValid = await comparePassword(
-    password,
-    user.password
-  );
+  const isPasswordValid = await comparePassword(password, user.password);
 
   if (!isPasswordValid) {
     throw new ApiError(401, "Invalid email or password");
@@ -126,10 +115,7 @@ export const refresh = async (refreshToken) => {
   try {
     payload = verifyRefreshToken(refreshToken);
   } catch {
-    throw new ApiError(
-      401,
-      "Invalid or expired refresh token"
-    );
+    throw new ApiError(401, "Invalid or expired refresh token");
   }
 
   if (payload.type !== "refresh") {

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../../hooks/useAuth";
+import { Link } from "react-router-dom";
 
 export default function StudentDashboard() {
   const { user, logout } = useAuth();
@@ -15,14 +16,19 @@ export default function StudentDashboard() {
 
   return (
     <div className="p-8">
-      <h1 className="text-3xl font-bold">
-        Student Dashboard
-      </h1>
+      <h1 className="text-3xl font-bold">Student Dashboard</h1>
 
       <p>Welcome, {user.name}</p>
       <p>Role: {user.role}</p>
 
       {error && <p role="alert">{error}</p>}
+
+      <Link
+        to="/courses"
+        className="rounded-lg bg-indigo-600 px-5 py-3 text-white"
+      >
+        Explore courses
+      </Link>
 
       <button
         onClick={handleLogout}

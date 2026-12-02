@@ -29,6 +29,14 @@ enum EnrollmentStatus {
   COMPLETED
 }
 
+// COURSE LEVEL
+enum CourseLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  ALL_LEVELS
+}
+
 model User {
   id       String   @id @default(uuid())
   name     String
@@ -47,11 +55,15 @@ model User {
 }
 
 model Course {
-  id          String       @id @default(uuid())
-  title       String
-  description String?
-  thumbnail   String?
-  status      CourseStatus @default(DRAFT)
+  id               String       @id @default(uuid())
+  title            String
+  description      String?
+  thumbnail        String?
+  shortDescription String?
+  category         String       @default("General")
+  level            CourseLevel  @default(BEGINNER)
+  duration         Int          @default(0)
+  status           CourseStatus @default(DRAFT)
 
   instructorId String
   instructor   User   @relation(fields: [instructorId], references: [id])
@@ -60,8 +72,16 @@ model Course {
   quizzes     Quiz[]
   enrollments Enrollment[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  publishedAt DateTime?
+  archivedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status])
+  @@index([category])
+  @@index([level])
+  @@index([instructorId])
+  @@index([createdAt])
 }
 
 model Lesson {
