@@ -1,39 +1,65 @@
-import { Routes, Route, Link } from 'react-router-dom'
-
-function Home() {
-  return (
-    <div className="min-h-screen flex items-center justify-center">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold">
-          LMS Platform
-        </h1>
-
-        <p className="mt-3 text-gray-500">
-          Learning Management System
-        </p>
-
-        <Link
-          to="/login"
-          className="inline-block mt-6 bg-blue-600 text-white px-6 py-3 rounded-lg"
-        >
-          Login
-        </Link>
-      </div>
-    </div>
-  )
-}
-
-function Login() {
-  return <h1 className="p-10 text-2xl">Login Page</h1>
-}
-
-function App() {
+import {
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
+import AuthLayout from "./layouts/AuthLayout";
+import Login from "./pages/auth/Login";
+import Register from "./pages/auth/Register";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import StudentDashboard from "./pages/student/StudentDashboard";
+import Unauthorized from "./pages/Unauthorized";
+import ProtectedRoute from "./components/auth/ProtectedRoute";
+export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/login" element={<Login />} />
-    </Routes>
-  )
-}
+      <Route
+        path="/"
+        element={<Navigate to="/login" replace />}
+      />
 
-export default App
+      <Route element={<AuthLayout />}>
+        <Route path="/login" element={<Login />} />
+
+        <Route
+          path="/register"
+          element={<Register />}
+        />
+      </Route>
+
+      <Route
+        element={
+          <ProtectedRoute allowedRoles={["ADMIN"]} />
+        }
+      >
+        <Route
+          path="/admin/dashboard"
+          element={<AdminDashboard />}
+        />
+      </Route>
+
+      <Route
+        element={
+          <ProtectedRoute allowedRoles={["STUDENT"]} />
+        }
+      >
+        <Route
+          path="/student/dashboard"
+          element={<StudentDashboard />}
+        />
+      </Route>
+
+      <Route element={<ProtectedRoute />}>
+        <Route
+          path="/unauthorized"
+          element={<Unauthorized />}
+        />
+      </Route>
+
+      <Route
+        path="*"
+        element={<Navigate to="/" replace />}
+      />
+    </Routes>
+  );
+}

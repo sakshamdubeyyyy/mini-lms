@@ -1,6 +1,6 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
   moduleFormat        = "esm"
   importFileExtension = "ts"
 }
@@ -36,10 +36,11 @@ model User {
   password String
   role     UserRole @default(STUDENT)
 
-  courses     Course[]
-  enrollments Enrollment[]
-  progress    LessonProgress[]
-  attempts    QuizAttempt[]
+  courses         Course[]
+  enrollments     Enrollment[]
+  progress        LessonProgress[]
+  attempts        QuizAttempt[]
+  refreshSessions RefreshSession[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -170,4 +171,17 @@ model QuizAnswer {
   question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
 
   @@unique([attemptId, questionId])
+}
+
+model RefreshSession {
+  id        String   @id @default(uuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
 }

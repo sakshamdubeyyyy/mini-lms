@@ -1,0 +1,36 @@
+import { useState } from "react";
+import { useAuth } from "../../hooks/useAuth";
+
+export default function AdminDashboard() {
+  const { user, logout } = useAuth();
+  const [error, setError] = useState("");
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } catch {
+      setError("Logout failed. Please try again.");
+    }
+  };
+
+  return (
+    <div className="p-8">
+      <h1 className="text-3xl font-bold">
+        Admin Dashboard
+      </h1>
+
+      <p>Welcome, {user.name}</p>
+      <p>Role: {user.role}</p>
+
+      {error && <p role="alert">{error}</p>}
+
+      <button
+        onClick={handleLogout}
+        className="bg-slate-950 text-white
+          px-4 py-2 rounded-lg mt-5"
+      >
+        Logout
+      </button>
+    </div>
+  );
+}

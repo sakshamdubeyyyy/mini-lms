@@ -1,0 +1,15 @@
+import { ApiError } from "../utils/api-error.js";
+
+export const authorize = (...allowedRoles) => {
+  return (req, res, next) => {
+    if (!req.user) {
+      throw new ApiError(401, "Authentication required");
+    }
+
+    if (!allowedRoles.includes(req.user.role)) {
+      throw new ApiError(403, "Access denied");
+    }
+
+    next();
+  };
+};
