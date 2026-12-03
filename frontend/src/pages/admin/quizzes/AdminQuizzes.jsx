@@ -1,3 +1,5 @@
+import { motion } from "framer-motion";
+import LoadingSpinner from "../../../components/common/LoadingSpinner";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import QuizForm from "../../../components/quizzes/QuizForm";
@@ -68,28 +70,28 @@ export default function AdminQuizzes() {
     }
   };
 
-  if (loading) return <p className="p-8">Loading...</p>;
+  if (loading) return <LoadingSpinner message="Loading..." />;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-8">
-      <Link to="/admin/courses" className="text-indigo-600">
-        Back to courses
+    <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
+      <Link to={`/admin/courses/${courseId}`} className="text-primary">
+        Back to course
       </Link>
 
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">Manage Quizzes</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-bold tracking-tight">Manage Quizzes</h1>
 
         <button
           onClick={() => setShowForm(!showForm)}
-          className="rounded-lg bg-indigo-600 px-5 py-3
-                     text-white"
+          className="rounded-xl bg-primary hover:bg-primary-hover transition-colors px-5 py-3
+                     text-primary-foreground"
         >
           {showForm ? "Cancel" : "+ Create Quiz"}
         </button>
       </div>
 
       {error && (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="text-destructive">
           {error}
         </p>
       )}
@@ -97,44 +99,49 @@ export default function AdminQuizzes() {
       {showForm && <QuizForm onSubmit={handleCreate} loading={saving} />}
 
       {quizzes.length === 0 && (
-        <p className="text-gray-500">No quizzes have been created yet.</p>
+        <p className="text-muted-foreground">
+          No quizzes have been created yet.
+        </p>
       )}
 
       <div className="grid gap-4 md:grid-cols-2">
         {quizzes.map((quiz) => (
-          <article
+          <motion.article
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22 }}
             key={quiz.id}
-            className="space-y-3 rounded-xl border bg-white p-6"
+            className="space-y-3 rounded-2xl border border-border bg-surface p-5 shadow-card sm:p-6"
           >
             <h2 className="text-xl font-semibold">{quiz.title}</h2>
 
-            <p className="text-gray-600">{quiz.description}</p>
+            <p className="text-muted-foreground">{quiz.description}</p>
 
             <p>Questions: {quiz._count.questions}</p>
             <p>Total marks: {quiz.totalMarks}</p>
             <p>Passing marks: {quiz.passingMarks}</p>
             <p>Attempts: {quiz._count.attempts}</p>
 
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               <Link
                 to={`/admin/quizzes/${quiz.id}`}
-                className="rounded-lg bg-indigo-600
-                           px-4 py-2 text-white"
+                className="rounded-xl bg-primary hover:bg-primary-hover transition-colors
+                           px-4 py-2 text-primary-foreground"
               >
                 Manage Quiz
               </Link>
 
               <button
-                disabled={quiz._count.attempts > 0}
+                disabled={quiz._count.attempts > 0 || saving}
                 onClick={() => handleDelete(quiz.id)}
-                className="rounded-lg border border-red-600
-                           px-4 py-2 text-red-600
+                className="rounded-lg border border-destructive
+                           px-4 py-2 text-destructive
                            disabled:opacity-40"
               >
                 Delete
               </button>
             </div>
-          </article>
+          </motion.article>
         ))}
       </div>
     </div>

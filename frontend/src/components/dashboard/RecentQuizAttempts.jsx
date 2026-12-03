@@ -3,8 +3,8 @@ import EmptyState from "./EmptyState";
 export default function RecentQuizAttempts({ attempts = [] }) {
   return (
     <section
-      className="rounded-2xl border border-slate-200
-                 bg-white p-5 shadow-sm"
+      className="rounded-2xl border border-border
+                 bg-surface p-5 shadow-card"
     >
       <h2 className="mb-5 text-lg font-semibold">Recent Quiz Attempts</h2>
 
@@ -16,7 +16,7 @@ export default function RecentQuizAttempts({ attempts = [] }) {
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-slate-600">
+            <thead className="bg-background text-muted-foreground">
               <tr>
                 <th className="p-3">Quiz</th>
                 <th className="p-3">Course</th>
@@ -28,7 +28,10 @@ export default function RecentQuizAttempts({ attempts = [] }) {
 
             <tbody>
               {attempts.map((attempt) => (
-                <tr key={attempt.id} className="border-b border-slate-100">
+                <tr
+                  key={attempt.id}
+                  className="border-b border-border transition-colors hover:bg-surface-secondary/60"
+                >
                   <td className="p-3 font-medium">{attempt.quizTitle}</td>
 
                   <td className="p-3">{attempt.courseTitle}</td>
@@ -42,10 +45,10 @@ export default function RecentQuizAttempts({ attempts = [] }) {
                       className={`rounded-full px-3 py-1
                                  text-xs font-medium ${
                                    attempt.percentage >= 80
-                                     ? "bg-green-100 text-green-700"
+                                     ? "bg-success-soft text-success"
                                      : attempt.percentage >= 50
-                                       ? "bg-amber-100 text-amber-700"
-                                       : "bg-red-100 text-red-700"
+                                       ? "bg-warning-soft text-warning"
+                                       : "bg-destructive-soft text-destructive"
                                  }`}
                     >
                       {attempt.percentage}%

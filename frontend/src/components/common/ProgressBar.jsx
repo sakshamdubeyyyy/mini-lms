@@ -5,7 +5,7 @@ export default function ProgressBar({ percentage = 0, showLabel = true }) {
     <div className="w-full">
       {showLabel && (
         <div className="mb-2 flex justify-between text-sm">
-          <span className="text-gray-600">Course Progress</span>
+          <span className="text-muted-foreground">Course Progress</span>
 
           <span className="font-semibold">{value}%</span>
         </div>
@@ -17,11 +17,11 @@ export default function ProgressBar({ percentage = 0, showLabel = true }) {
         aria-valuenow={value}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="h-2.5 overflow-hidden rounded-full bg-gray-200"
+        className="h-2.5 overflow-hidden rounded-full bg-surface-secondary"
       >
         <div
           className={`h-full rounded-full transition-all
-            duration-500 ${value === 100 ? "bg-green-500" : "bg-indigo-600"}`}
+            duration-500 motion-reduce:transition-none ${value === 100 ? "bg-success" : "bg-primary"}`}
           style={{ width: `${value}%` }}
         />
       </div>

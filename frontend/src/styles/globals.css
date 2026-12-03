@@ -1,0 +1,137 @@
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    min-height: 100%;
+    scroll-behavior: smooth;
+    background-color: var(--lms-background);
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+
+    background-color: var(--lms-background);
+    color: var(--lms-foreground);
+
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+
+    transition:
+      background-color 200ms ease,
+      color 200ms ease;
+  }
+
+  #root {
+    min-height: 100vh;
+    isolation: isolate;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  ::selection {
+    background-color: var(--lms-primary);
+    color: var(--lms-primary-foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--lms-ring);
+    outline-offset: 3px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--lms-input-border) transparent;
+  }
+}
+
+.brand-gradient {
+  background-color: var(--lms-gradient-middle, #4f46e5);
+
+  background-image: linear-gradient(
+    135deg,
+    var(--lms-gradient-start, #312e81),
+    var(--lms-gradient-middle, #4f46e5),
+    var(--lms-gradient-end, #7c3aed)
+  );
+}
+
+.glass-surface {
+  background: color-mix(in srgb, var(--lms-surface) 85%, transparent);
+
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.text-gradient {
+  background-image: linear-gradient(
+    135deg,
+    var(--lms-primary),
+    var(--lms-accent)
+  );
+
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.dot-pattern {
+  background-image: radial-gradient(currentColor 1px, transparent 1px);
+
+  background-size: 24px 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Shared workspace layout */
+.workspace-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1600px;
+  min-width: 0;
+  margin-inline: auto;
+  padding: 24px 32px 32px;
+}
+.workspace-page.max-w-4xl {
+  max-width: 56rem;
+}
+@media (max-width: 1024px) {
+  .workspace-page {
+    padding: 24px;
+  }
+}
+@media (max-width: 640px) {
+  .workspace-page {
+    padding: 16px;
+  }
+}

@@ -1,3 +1,4 @@
+import LoadingSpinner from "../../../components/common/LoadingSpinner";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -31,7 +32,7 @@ export default function QuizAttempts() {
     };
   }, [quizId]);
 
-  if (loading) return <p className="p-8">Loading attempts...</p>;
+  if (loading) return <LoadingSpinner message="Loading attempts..." />;
 
   if (error) return <p role="alert">{error}</p>;
 
@@ -40,20 +41,22 @@ export default function QuizAttempts() {
     : 0;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-8">
-      <h1 className="text-3xl font-bold">Quiz Attempt History</h1>
+    <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
+      <h1 className="text-3xl font-bold tracking-tight">
+        Quiz Attempt History
+      </h1>
 
       <p>{attempts[0]?.quiz.title}</p>
 
-      <div className="grid grid-cols-2 gap-4">
-        <div className="rounded-xl border p-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="rounded-xl border border-border p-5">
           <p>Total attempts</p>
-          <p className="text-3xl font-bold">{attempts.length}</p>
+          <p className="text-3xl font-bold tracking-tight">{attempts.length}</p>
         </div>
 
-        <div className="rounded-xl border p-5">
+        <div className="rounded-xl border border-border p-5">
           <p>Best score</p>
-          <p className="text-3xl font-bold">{bestScore}%</p>
+          <p className="text-3xl font-bold tracking-tight">{bestScore}%</p>
         </div>
       </div>
 
@@ -62,7 +65,7 @@ export default function QuizAttempts() {
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
-            <thead className="bg-gray-100">
+            <thead className="bg-surface-secondary">
               <tr>
                 <th className="p-4">Attempt</th>
                 <th className="p-4">Date</th>
@@ -75,7 +78,7 @@ export default function QuizAttempts() {
 
             <tbody>
               {attempts.map((attempt, index) => (
-                <tr key={attempt.id} className="border-b">
+                <tr key={attempt.id} className="border-b border-border">
                   <td className="p-4">{attempts.length - index}</td>
 
                   <td className="p-4">
@@ -90,7 +93,7 @@ export default function QuizAttempts() {
 
                   <td
                     className={`p-4 font-medium ${
-                      attempt.passed ? "text-green-600" : "text-red-600"
+                      attempt.passed ? "text-success" : "text-destructive"
                     }`}
                   >
                     {attempt.passed ? "Passed" : "Failed"}
@@ -99,7 +102,7 @@ export default function QuizAttempts() {
                   <td className="p-4">
                     <Link
                       to={`/student/quiz-results/${attempt.id}`}
-                      className="text-indigo-600"
+                      className="text-primary"
                     >
                       View Result
                     </Link>
@@ -113,8 +116,8 @@ export default function QuizAttempts() {
 
       <Link
         to={`/student/quizzes/${quizId}`}
-        className="inline-block rounded-lg bg-indigo-600
-                   px-5 py-3 text-white"
+        className="inline-block rounded-xl bg-primary hover:bg-primary-hover transition-colors
+                   px-5 py-3 text-primary-foreground"
       >
         Retake Quiz
       </Link>

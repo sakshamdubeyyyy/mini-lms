@@ -1,6 +1,7 @@
+import LoadingSpinner from "../../../components/common/LoadingSpinner";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { getQuiz, submitQuiz } from "../../../api/quiz.api";
 
 export default function TakeQuiz() {
@@ -14,6 +15,7 @@ export default function TakeQuiz() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [confirming, setConfirming] = useState(false);
 
   const submissionLock = useRef(false);
 
@@ -24,6 +26,8 @@ export default function TakeQuiz() {
     setError("");
     setAnswers({});
     setCurrentIndex(0);
+    setConfirming(false);
+    setQuiz(null);
 
     getQuiz(quizId)
       .then((data) => {
@@ -58,11 +62,7 @@ export default function TakeQuiz() {
       return;
     }
 
-    const confirmed = window.confirm(
-      "Are you sure you want to submit your quiz?",
-    );
-
-    if (!confirmed) return;
+    setConfirming(false);
 
     try {
       submissionLock.current = true;
@@ -91,12 +91,12 @@ export default function TakeQuiz() {
   };
 
   if (loading) {
-    return <p className="p-8">Loading quiz...</p>;
+    return <LoadingSpinner message="Loading quiz..." />;
   }
 
   if (!quiz) {
     return (
-      <p role="alert" className="p-8 text-red-600">
+      <p role="alert" className="p-8 text-destructive">
         {error || "Quiz not found"}
       </p>
     );
@@ -115,11 +115,11 @@ export default function TakeQuiz() {
   const allAnswered = answeredCount === quiz.questions.length;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-8">
-      <header>
-        <h1 className="text-3xl font-bold">{quiz.title}</h1>
+    <div className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6">
+      <header className="rounded-2xl border border-border bg-surface p-6 shadow-card">
+        <h1 className="text-3xl font-bold tracking-tight">{quiz.title}</h1>
 
-        <p className="mt-2 text-gray-600">{quiz.description}</p>
+        <p className="mt-2 text-muted-foreground">{quiz.description}</p>
 
         <p className="mt-2">Total marks: {quiz.totalMarks}</p>
       </header>
@@ -141,10 +141,10 @@ export default function TakeQuiz() {
           aria-valuenow={Math.round(progress)}
           aria-valuemin={0}
           aria-valuemax={100}
-          className="h-3 overflow-hidden rounded-full bg-gray-200"
+          className="h-3 overflow-hidden rounded-full bg-surface-secondary"
         >
           <motion.div
-            className="h-full rounded-full bg-indigo-600"
+            className="h-full rounded-full bg-primary"
             animate={{ width: `${progress}%` }}
           />
         </div>
@@ -155,15 +155,15 @@ export default function TakeQuiz() {
           <button
             key={item.id}
             disabled={submitting}
-            aria-label={`Question ${index + 1}`}
+            aria-label={`Question ${index + 1}, ${answers[item.id] !== undefined ? "answered" : "unanswered"}`}
             aria-current={index === currentIndex ? "step" : undefined}
             onClick={() => setCurrentIndex(index)}
-            className={`h-10 w-10 rounded-lg border ${
+            className={`h-10 w-10 rounded-lg border border-border ${
               index === currentIndex
-                ? "border-indigo-600 bg-indigo-600 text-white"
+                ? "border-primary bg-primary text-primary-foreground"
                 : answers[item.id] !== undefined
-                  ? "border-green-500 bg-green-100"
-                  : "bg-white"
+                  ? "border-success bg-success-soft"
+                  : "bg-surface"
             }`}
           >
             {index + 1}
@@ -171,48 +171,83 @@ export default function TakeQuiz() {
         ))}
       </nav>
 
-      <motion.div
-        key={question.id}
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="rounded-2xl border bg-white p-6"
-      >
-        <fieldset disabled={submitting}>
-          <legend className="text-xl font-semibold">
-            {question.questionText}
-          </legend>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={question.id}
+          exit={{ opacity: 0, y: -8 }}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="rounded-2xl border border-border bg-surface p-6"
+        >
+          <fieldset disabled={submitting}>
+            <legend className="text-xl font-semibold">
+              {question.questionText}
+            </legend>
 
-          <p className="my-3 text-sm text-gray-500">{question.marks} marks</p>
+            <p className="my-3 text-sm text-muted-foreground">
+              {question.marks} marks
+            </p>
 
-          <div className="space-y-3">
-            {question.options.map((option, index) => (
-              <label
-                key={index}
-                className={`flex cursor-pointer items-center
-                            gap-3 rounded-xl border p-4 ${
+            <div className="space-y-3">
+              {question.options.map((option, index) => (
+                <label
+                  key={index}
+                  className={`flex cursor-pointer items-center
+                            gap-3 rounded-xl border border-border p-4 ${
                               answers[question.id] === index
-                                ? "border-indigo-600 bg-indigo-50"
-                                : "border-gray-200"
+                                ? "border-primary bg-primary-soft"
+                                : "border-border border-border"
                             }`}
-              >
-                <input
-                  type="radio"
-                  name={`question-${question.id}`}
-                  checked={answers[question.id] === index}
-                  onChange={() => handleSelectAnswer(question.id, index)}
-                />
+                >
+                  <input
+                    type="radio"
+                    className="accent-primary"
+                    name={`question-${question.id}`}
+                    checked={answers[question.id] === index}
+                    onChange={() => handleSelectAnswer(question.id, index)}
+                  />
 
-                <span>
-                  {"ABCD"[index]}. {option}
-                </span>
-              </label>
-            ))}
+                  <span>
+                    {"ABCD"[index]}. {option}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </motion.div>
+      </AnimatePresence>
+
+      {confirming && (
+        <section
+          className="rounded-2xl border border-primary bg-primary-soft p-5"
+          aria-label="Confirm submission"
+        >
+          <h2 className="font-semibold">Ready to submit?</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            All {answeredCount} answers will be submitted for grading. You
+            cannot edit this attempt afterward.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => setConfirming(false)}
+              className="rounded-xl border border-border bg-surface px-4 py-2"
+            >
+              Keep reviewing
+            </button>
+            <button
+              type="button"
+              onClick={handleSubmit}
+              disabled={submitting || !allAnswered}
+              className="rounded-xl bg-primary px-4 py-2 text-primary-foreground"
+            >
+              Confirm submission
+            </button>
           </div>
-        </fieldset>
-      </motion.div>
-
+        </section>
+      )}
       {error && (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="text-destructive">
           {error}
         </p>
       )}
@@ -221,7 +256,7 @@ export default function TakeQuiz() {
         <button
           disabled={currentIndex === 0 || submitting}
           onClick={() => setCurrentIndex((previous) => previous - 1)}
-          className="rounded-lg border px-5 py-3
+          className="rounded-xl border border-border hover:bg-surface-hover transition-colors px-5 py-3
                      disabled:opacity-40"
         >
           Previous
@@ -231,17 +266,17 @@ export default function TakeQuiz() {
           <button
             disabled={submitting}
             onClick={() => setCurrentIndex((previous) => previous + 1)}
-            className="rounded-lg bg-indigo-600
-                       px-5 py-3 text-white"
+            className="rounded-xl bg-primary hover:bg-primary-hover transition-colors
+                       px-5 py-3 text-primary-foreground"
           >
             Next Question
           </button>
         ) : (
           <button
             disabled={!allAnswered || submitting}
-            onClick={handleSubmit}
-            className="rounded-lg bg-green-600 px-5 py-3
-                       text-white disabled:opacity-50"
+            onClick={() => setConfirming(true)}
+            className="rounded-xl bg-primary px-5 py-3
+                       text-primary-foreground disabled:opacity-50"
           >
             {submitting ? "Submitting..." : "Submit Quiz"}
           </button>

@@ -1,3 +1,5 @@
+import { motion } from "framer-motion";
+import LoadingSpinner from "../../../components/common/LoadingSpinner";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import QuizForm from "../../../components/quizzes/QuizForm";
@@ -100,7 +102,7 @@ export default function ManageQuiz() {
     }
   };
 
-  if (loading) return <p className="p-8">Loading...</p>;
+  if (loading) return <LoadingSpinner message="Loading..." />;
 
   if (!quiz) {
     return <p role="alert">{error || "Quiz not found"}</p>;
@@ -112,54 +114,54 @@ export default function ManageQuiz() {
     quiz.questions.length > 0 && quiz.totalMarks >= quiz.passingMarks;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-8">
+    <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
       <Link
         to={`/admin/courses/${quiz.courseId}/quizzes`}
-        className="text-indigo-600"
+        className="text-primary"
       >
         Back to quizzes
       </Link>
 
-      <h1 className="text-3xl font-bold">{quiz.title}</h1>
+      <h1 className="text-3xl font-bold tracking-tight">{quiz.title}</h1>
 
-      <div className="grid grid-cols-3 gap-4">
-        <div className="rounded-xl border p-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="rounded-2xl border border-border bg-surface p-5 font-semibold shadow-card">
           Questions: {quiz.questions.length}
         </div>
 
-        <div className="rounded-xl border p-4">
+        <div className="rounded-2xl border border-border bg-surface p-5 font-semibold shadow-card">
           Total marks: {quiz.totalMarks}
         </div>
 
-        <div className="rounded-xl border p-4">
+        <div className="rounded-2xl border border-border bg-surface p-5 font-semibold shadow-card">
           Passing marks: {quiz.passingMarks}
         </div>
       </div>
 
       {!ready && (
-        <p className="rounded-lg bg-amber-50 p-4 text-amber-800">
+        <p className="rounded-lg bg-warning-soft p-4 text-warning">
           Add enough questions to meet the passing marks before students can
           attempt this quiz.
         </p>
       )}
 
       {locked && (
-        <p className="rounded-lg bg-gray-100 p-4">
+        <p className="rounded-lg bg-surface-secondary p-4">
           This quiz is read-only because students have already attempted it.
         </p>
       )}
 
       {error && (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="text-destructive">
           {error}
         </p>
       )}
 
       {!locked && (
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <button
             onClick={() => setEditingQuiz(!editingQuiz)}
-            className="rounded-lg border px-4 py-2"
+            className="rounded-xl border border-border hover:bg-surface-hover transition-colors px-4 py-2"
           >
             {editingQuiz ? "Cancel Edit" : "Edit Quiz"}
           </button>
@@ -169,8 +171,8 @@ export default function ManageQuiz() {
               setEditingQuestion(null);
               setShowQuestionForm(true);
             }}
-            className="rounded-lg bg-indigo-600
-                       px-4 py-2 text-white"
+            className="rounded-xl bg-primary hover:bg-primary-hover transition-colors
+                       px-4 py-2 text-primary-foreground"
           >
             + Add Question
           </button>
@@ -200,20 +202,28 @@ export default function ManageQuiz() {
       )}
 
       {quiz.questions.map((question, index) => (
-        <article key={question.id} className="space-y-3 rounded-xl border p-6">
+        <motion.article
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22 }}
+          key={question.id}
+          className="space-y-3 rounded-2xl border border-border bg-surface p-6 shadow-card"
+        >
           <h2 className="font-semibold">
             {index + 1}. {question.questionText}
           </h2>
 
-          <p className="text-sm text-gray-500">{question.marks} marks</p>
+          <p className="text-sm text-muted-foreground">
+            {question.marks} marks
+          </p>
 
           {question.options.map((option, optionIndex) => (
             <div
               key={optionIndex}
-              className={`rounded-lg border p-3 ${
+              className={`rounded-lg border border-border p-3 ${
                 optionIndex === question.correctOption
-                  ? "border-green-500 bg-green-50"
-                  : "border-gray-200"
+                  ? "border-success bg-success-soft"
+                  : "border-border border-border"
               }`}
             >
               {"ABCD"[optionIndex]}. {option}
@@ -228,20 +238,20 @@ export default function ManageQuiz() {
                   setEditingQuestion(question);
                   setShowQuestionForm(true);
                 }}
-                className="text-indigo-600"
+                className="text-primary"
               >
                 Edit
               </button>
 
               <button
                 onClick={() => handleDeleteQuestion(question.id)}
-                className="text-red-600"
+                className="text-destructive"
               >
                 Delete
               </button>
             </div>
           )}
-        </article>
+        </motion.article>
       ))}
     </div>
   );

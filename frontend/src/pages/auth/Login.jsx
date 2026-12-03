@@ -1,7 +1,21 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 
+import { motion } from "framer-motion";
+
+import { Mail, ArrowRight, LogIn, ShieldCheck } from "lucide-react";
+
 import { useAuth } from "../../hooks/useAuth";
+
+import Input from "../../components/ui/Input";
+import PasswordInput from "../../components/ui/PasswordInput";
+import Button from "../../components/ui/Button";
+
+import AuthHeader from "../../components/auth/AuthHeader";
+import AuthError from "../../components/auth/AuthError";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
+
+import { fadeInUp, staggerContainer } from "../../lib/animations";
 
 export default function Login() {
   const { login, user, loading } = useAuth();
@@ -16,14 +30,30 @@ export default function Login() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+
+    setForm((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+
+    if (error) setError("");
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
+
+    if (submitting) return;
 
     setError("");
     setSubmitting(true);
 
     try {
-      const loggedInUser = await login(form);
+      const loggedInUser = await login({
+        email: form.email.trim(),
+        password: form.password,
+      });
 
       navigate(
         loggedInUser.role === "ADMIN"
@@ -32,14 +62,16 @@ export default function Login() {
         { replace: true },
       );
     } catch (error) {
-      setError(error.response?.data?.message || "Unable to login");
+      setError(
+        error.response?.data?.message || "Unable to sign in. Please try again.",
+      );
     } finally {
       setSubmitting(false);
     }
   };
 
   if (loading) {
-    return <p>Loading...</p>;
+    return <LoadingSpinner message="Preparing your workspace..." />;
   }
 
   if (user) {
@@ -52,72 +84,97 @@ export default function Login() {
   }
 
   return (
-    <div>
-      <h1 className="text-3xl font-bold">Welcome back</h1>
+    <motion.div
+      variants={staggerContainer}
+      initial="hidden"
+      animate="visible"
+      className="w-full"
+    >
+      <AuthHeader
+        icon={LogIn}
+        eyebrow="Welcome to Mini LMS"
+        title="Welcome back."
+        description="Sign in to your account and pick up right where you left off."
+      />
 
-      <p className="text-slate-500 mt-2 mb-8">Sign in to continue learning.</p>
-
-      {error && (
-        <p role="alert" className="text-red-600 mb-4">
-          {error}
-        </p>
-      )}
+      <AuthError error={error} onDismiss={() => setError("")} />
 
       <form onSubmit={handleSubmit} className="space-y-5">
-        <div>
-          <label htmlFor="email">Email address</label>
-
-          <input
+        <motion.div variants={fadeInUp}>
+          <Input
             id="email"
+            name="email"
+            label="Email address"
             type="email"
+            icon={Mail}
+            placeholder="you@example.com"
             autoComplete="email"
             required
+            disabled={submitting}
             value={form.email}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                email: e.target.value,
-              })
-            }
-            className="w-full border rounded-lg p-3 mt-1"
+            onChange={handleChange}
           />
-        </div>
+        </motion.div>
 
-        <div>
-          <label htmlFor="password">Password</label>
-
-          <input
+        <motion.div variants={fadeInUp}>
+          <PasswordInput
             id="password"
-            type="password"
+            name="password"
+            label="Password"
+            placeholder="Enter your password"
             autoComplete="current-password"
             required
+            disabled={submitting}
             value={form.password}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                password: e.target.value,
-              })
-            }
-            className="w-full border rounded-lg p-3 mt-1"
+            onChange={handleChange}
           />
-        </div>
+        </motion.div>
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full bg-slate-950 text-white
-            rounded-lg p-3 disabled:opacity-50"
-        >
-          {submitting ? "Signing in..." : "Sign in"}
-        </button>
+        <motion.div variants={fadeInUp} className="pt-2">
+          <Button
+            type="submit"
+            size="lg"
+            loading={submitting}
+            className="w-full shadow-glow"
+          >
+            {submitting ? "Signing in..." : "Sign in"}
+
+            {!submitting && <ArrowRight size={18} />}
+          </Button>
+        </motion.div>
       </form>
 
-      <p className="mt-6 text-center">
-        Don't have an account?{" "}
-        <Link to="/register" className="text-blue-600">
-          Register
+      <motion.div variants={fadeInUp} className="my-7 flex items-center gap-4">
+        <div className="h-px flex-1 bg-border" />
+
+        <span className="text-xs text-muted-foreground">New to Mini LMS?</span>
+
+        <div className="h-px flex-1 bg-border" />
+      </motion.div>
+
+      <motion.div variants={fadeInUp}>
+        <Link
+          to="/register"
+          className="flex h-12 w-full items-center
+                     justify-center gap-2 rounded-xl
+                     border border-border bg-surface
+                     text-sm font-semibold text-foreground
+                     transition-colors hover:border-primary/30
+                     hover:bg-primary-soft hover:text-primary"
+        >
+          Create an account
+          <ArrowRight size={16} />
         </Link>
-      </p>
-    </div>
+      </motion.div>
+
+      <motion.div
+        variants={fadeInUp}
+        className="mt-8 flex items-center justify-center
+                   gap-2 text-xs text-muted-foreground"
+      >
+        <ShieldCheck size={15} />
+        Sign in to your personal learning workspace
+      </motion.div>
+    </motion.div>
   );
 }

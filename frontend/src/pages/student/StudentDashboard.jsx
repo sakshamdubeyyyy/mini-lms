@@ -1,13 +1,12 @@
+import { motion, useReducedMotion } from "framer-motion";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-
 import {
   BookOpen,
   CheckCircle2,
   Clock,
   Trophy,
   RefreshCw,
-  LogOut,
   GraduationCap,
   ClipboardList,
 } from "lucide-react";
@@ -26,22 +25,12 @@ import QuizPerformanceChart from "../../components/dashboard/QuizPerformanceChar
 import RecentQuizAttempts from "../../components/dashboard/RecentQuizAttempts";
 
 export default function StudentDashboard() {
-  const { user, logout } = useAuth();
+  const reduced = useReducedMotion();
+  const { user } = useAuth();
 
   const { data, loading, error, refresh } = useDashboard(getStudentDashboard);
 
   const [courseFilter, setCourseFilter] = useState("ALL");
-
-  const [logoutError, setLogoutError] = useState("");
-
-  const handleLogout = async () => {
-    try {
-      setLogoutError("");
-      await logout();
-    } catch {
-      setLogoutError("Logout failed. Please try again.");
-    }
-  };
 
   if (loading) {
     return <DashboardSkeleton />;
@@ -50,14 +39,14 @@ export default function StudentDashboard() {
   if (error || !data) {
     return (
       <div className="p-8">
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="text-destructive">
           {error || "Dashboard unavailable."}
         </p>
 
         <button
           onClick={refresh}
-          className="mt-4 rounded-lg bg-indigo-600
-                     px-4 py-2 text-white"
+          className="mt-4 rounded-lg bg-primary
+                     px-4 py-2 text-primary-foreground"
         >
           Try Again
         </button>
@@ -112,61 +101,51 @@ export default function StudentDashboard() {
     },
   ];
   return (
-    <main className="min-h-screen bg-slate-50 p-4 md:p-8">
-      <div className="mx-auto max-w-7xl space-y-8">
+    <main className="bg-background px-4 py-6 text-foreground sm:px-6 lg:px-8">
+      <motion.div
+        initial={reduced ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="mx-auto max-w-[1600px] space-y-8"
+      >
         {/* Header */}
         <header
           className="flex flex-wrap items-center
                      justify-between gap-4"
         >
           <div>
-            <h1 className="text-3xl font-bold text-slate-900">
+            <h1 className="text-3xl font-bold tracking-tight text-foreground">
               Student Dashboard
             </h1>
 
-            <p className="mt-2 text-slate-500">Welcome back, {user?.name}!</p>
+            <p className="mt-2 text-muted-foreground">
+              Welcome back, {user?.name}!
+            </p>
           </div>
 
           <div className="flex flex-wrap gap-3">
             <button
               onClick={refresh}
               aria-label="Refresh dashboard"
-              className="rounded-xl border bg-white p-3"
+              className="rounded-xl border border-border bg-surface p-3 hover:bg-surface-hover"
             >
               <RefreshCw size={18} />
             </button>
 
             <Link
               to="/courses"
-              className="rounded-xl bg-indigo-600
-                         px-5 py-3 text-white"
+              className="rounded-xl bg-primary
+                         px-5 py-3 text-primary-foreground"
             >
               Browse Courses
             </Link>
-
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-2
-                         rounded-xl border bg-white
-                         px-4 py-3"
-            >
-              <LogOut size={18} />
-              Logout
-            </button>
           </div>
         </header>
-
-        {logoutError && (
-          <p role="alert" className="text-red-600">
-            {logoutError}
-          </p>
-        )}
 
         {/* Statistics */}
         <section
           aria-label="Learning statistics"
           className="grid grid-cols-1 gap-4
-                     sm:grid-cols-2 lg:grid-cols-3"
+                     sm:grid-cols-2 xl:grid-cols-3"
         >
           {stats.map((stat) => (
             <StatCard key={stat.title} {...stat} />
@@ -175,12 +154,12 @@ export default function StudentDashboard() {
 
         {/* Overall progress */}
         <section
-          className="rounded-2xl border border-slate-200
-                     bg-white p-6 shadow-sm"
+          className="rounded-2xl border border-border
+                     bg-surface p-6 shadow-card"
         >
           <h2 className="text-xl font-semibold">Overall Learning Progress</h2>
 
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-2 text-sm text-muted-foreground">
             You have completed {statistics.completedLessons} out of{" "}
             {statistics.totalLessons} lessons.
           </p>
@@ -200,7 +179,7 @@ export default function StudentDashboard() {
 
             <Link
               to="/student/my-courses"
-              className="text-sm font-medium text-indigo-600"
+              className="text-sm font-medium text-primary"
             >
               View All Courses
             </Link>
@@ -220,8 +199,8 @@ export default function StudentDashboard() {
                 className={`rounded-lg px-4 py-2
                             text-sm font-medium ${
                               courseFilter === value
-                                ? "bg-indigo-600 text-white"
-                                : "border bg-white text-slate-600"
+                                ? "bg-primary text-primary-foreground"
+                                : "border border-border bg-surface text-muted-foreground"
                             }`}
               >
                 {label}
@@ -232,7 +211,7 @@ export default function StudentDashboard() {
           {filteredCourses.length ? (
             <div
               className="grid gap-5 sm:grid-cols-2
-                         lg:grid-cols-3"
+                         xl:grid-cols-3"
             >
               {filteredCourses.map((course) => (
                 <CourseProgressCard key={course.courseId} course={course} />
@@ -258,7 +237,7 @@ export default function StudentDashboard() {
         <QuizPerformanceChart data={quizPerformance} />
 
         <RecentQuizAttempts attempts={recentQuizAttempts} />
-      </div>
+      </motion.div>
     </main>
   );
 }

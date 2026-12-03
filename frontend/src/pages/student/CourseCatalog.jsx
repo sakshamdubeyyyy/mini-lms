@@ -53,8 +53,8 @@ export default function CourseCatalog() {
   }, []);
 
   return (
-    <main className="mx-auto max-w-7xl space-y-8 p-6">
-      <section className="rounded-3xl bg-gradient-to-r from-indigo-700 to-violet-600 p-10 text-white">
+    <main className="mx-auto max-w-7xl space-y-8 px-4 py-6 sm:px-6 lg:px-8">
+      <section className="rounded-3xl brand-gradient p-6 text-white sm:p-10">
         <p className="text-sm font-semibold text-indigo-200">
           EXPLORE YOUR POTENTIAL
         </p>
@@ -78,16 +78,16 @@ export default function CourseCatalog() {
         <LoadingSpinner />
       ) : error ? (
         <div role="alert">
-          <p className="text-red-600">{error}</p>
+          <p className="text-destructive">{error}</p>
 
-          <button onClick={refetch} className="mt-2 text-indigo-600">
+          <button onClick={refetch} className="mt-2 text-primary">
             Try again
           </button>
         </div>
       ) : courses.length === 0 ? (
         <EmptyState />
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {courses.map((course) => (
             <CourseCard key={course.id} course={course} />
           ))}

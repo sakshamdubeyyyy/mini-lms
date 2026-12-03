@@ -1,3 +1,4 @@
+import { useConfirm } from "../ui/ConfirmProvider";
 import { useEffect, useState, useCallback } from "react";
 
 import { Link } from "react-router-dom";
@@ -32,6 +33,7 @@ const actions = {
 };
 
 export default function AdminCourses() {
+  const confirm = useConfirm();
   const [filters, setFilters] = useState({
     search: "",
     category: "",
@@ -94,8 +96,13 @@ export default function AdminCourses() {
   const handleAction = async (action, course) => {
     if (busyId) return;
 
-    const confirmed = window.confirm(
+    const confirmed = await confirm(
       `Are you sure you want to ${action} "${course.title}"?`,
+      {
+        title: `${action[0].toUpperCase()}${action.slice(1)} course?`,
+        label: action[0].toUpperCase() + action.slice(1),
+        destructive: action === "archive",
+      },
     );
 
     if (!confirmed) return;
@@ -119,38 +126,36 @@ export default function AdminCourses() {
   };
 
   return (
-    <main className="space-y-8 p-6">
+    <main className="mx-auto w-fill min-w-0 max-w-[1600px] space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      {" "}
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold">Course management</h1>
 
-          <p className="mt-2 text-slate-500">
+          <p className="mt-2 text-muted-foreground">
             Create, manage and publish your courses.
           </p>
         </div>
 
         <Link
           to="/admin/courses/create"
-          className="flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-3 text-white"
+          className="flex items-center gap-2 rounded-lg bg-primary px-5 py-3 text-primary-foreground"
         >
           <Plus size={20} />
           Create course
         </Link>
       </header>
-
       <CourseStats stats={stats} />
-
       <CourseFilters
         filters={filters}
         onChange={setFilters}
         categories={categories}
         isAdmin
       />
-
       {loading ? (
         <LoadingSpinner />
       ) : error ? (
-        <div role="alert" className="text-red-600">
+        <div role="alert" className="text-destructive">
           <p>{error}</p>
 
           <button onClick={refetch} className="mt-2 underline">
@@ -166,7 +171,6 @@ export default function AdminCourses() {
           busyId={busyId}
         />
       )}
-
       {!loading && !error && (
         <Pagination
           pagination={pagination}

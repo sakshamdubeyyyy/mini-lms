@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { useState } from "react";
 
 export default function QuizForm({ initialData, onSubmit, loading = false }) {
@@ -25,12 +26,15 @@ export default function QuizForm({ initialData, onSubmit, loading = false }) {
     });
   };
 
-  const inputClass = "w-full rounded-lg border border-gray-300 p-3";
+  const inputClass =
+    "w-full rounded-lg border border-input-border border-border p-3";
 
   return (
-    <form
+    <motion.form
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
       onSubmit={handleSubmit}
-      className="space-y-4 rounded-xl border bg-white p-6"
+      className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-card sm:p-6"
     >
       <h2 className="text-xl font-semibold">
         {initialData ? "Edit Quiz" : "Create Quiz"}
@@ -78,18 +82,18 @@ export default function QuizForm({ initialData, onSubmit, loading = false }) {
         />
       </label>
 
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-muted-foreground">
         Total marks will be calculated automatically from the questions.
       </p>
 
       <button
         type="submit"
         disabled={loading}
-        className="rounded-lg bg-indigo-600 px-5 py-3
-                   text-white disabled:opacity-50"
+        className="rounded-xl bg-primary hover:bg-primary-hover transition-colors px-5 py-3
+                   text-primary-foreground disabled:opacity-50"
       >
         {loading ? "Saving..." : initialData ? "Update Quiz" : "Create Quiz"}
       </button>
-    </form>
+    </motion.form>
   );
 }

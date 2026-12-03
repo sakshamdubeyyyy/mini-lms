@@ -1,7 +1,8 @@
+import Button from "../ui/Button";
 import { useForm } from "react-hook-form";
 
 const inputClass =
-  "w-full rounded-lg border border-slate-200 px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-500";
+  "w-full rounded-xl border border-input-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground transition-colors outline-none focus:border-primary focus:ring-2 focus:ring-ring";
 
 export default function CourseForm({
   initialValues,
@@ -30,7 +31,7 @@ export default function CourseForm({
   const thumbnail = watch("thumbnail");
 
   const submit = (data) => {
-    onSubmit({
+    return onSubmit({
       title: data.title.trim(),
       description: data.description.trim(),
       shortDescription: data.shortDescription.trim(),
@@ -42,7 +43,17 @@ export default function CourseForm({
   };
 
   return (
-    <form onSubmit={handleSubmit(submit)} className="space-y-6">
+    <form
+      onSubmit={handleSubmit(submit)}
+      className="space-y-6"
+      aria-label="Course information"
+    >
+      <div className="border-b border-border pb-4">
+        <h2 className="text-lg font-semibold">Course information</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Describe what students will learn.
+        </p>
+      </div>
       <div>
         <label htmlFor="title" className="mb-2 block font-medium">
           Course title *
@@ -62,7 +73,7 @@ export default function CourseForm({
           className={inputClass}
         />
 
-        <p className="mt-1 text-sm text-red-600">{errors.title?.message}</p>
+        <p className="mt-1 text-sm text-destructive">{errors.title?.message}</p>
       </div>
 
       <div>
@@ -82,7 +93,7 @@ export default function CourseForm({
           className={inputClass}
         />
 
-        <p className="text-sm text-red-600">
+        <p className="text-sm text-destructive">
           {errors.shortDescription?.message}
         </p>
       </div>
@@ -94,7 +105,7 @@ export default function CourseForm({
 
         <textarea
           id="description"
-          rows={7}
+          rows={5}
           {...register("description", {
             required: "Description is required",
             minLength: {
@@ -106,9 +117,17 @@ export default function CourseForm({
           className={inputClass}
         />
 
-        <p className="text-sm text-red-600">{errors.description?.message}</p>
+        <p className="text-sm text-destructive">
+          {errors.description?.message}
+        </p>
       </div>
 
+      <div className="border-t border-border pt-5">
+        <h2 className="text-lg font-semibold">Course settings</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Choose the category, difficulty and duration.
+        </p>
+      </div>
       <div className="grid gap-6 md:grid-cols-2">
         <div>
           <label htmlFor="category" className="mb-2 block font-medium">
@@ -126,7 +145,7 @@ export default function CourseForm({
             className={inputClass}
           />
 
-          <p className="text-sm text-red-600">{errors.category?.message}</p>
+          <p className="text-sm text-destructive">{errors.category?.message}</p>
         </div>
 
         <div>
@@ -164,7 +183,7 @@ export default function CourseForm({
           className={inputClass}
         />
 
-        <p className="text-sm text-red-600">{errors.duration?.message}</p>
+        <p className="text-sm text-destructive">{errors.duration?.message}</p>
       </div>
 
       <div>
@@ -185,7 +204,7 @@ export default function CourseForm({
           className={inputClass}
         />
 
-        <p className="text-sm text-red-600">{errors.thumbnail?.message}</p>
+        <p className="text-sm text-destructive">{errors.thumbnail?.message}</p>
 
         {thumbnail && /^https?:\/\//i.test(thumbnail) && (
           <img
@@ -196,13 +215,11 @@ export default function CourseForm({
         )}
       </div>
 
-      <button
-        type="submit"
-        disabled={submitting}
-        className="rounded-lg bg-indigo-600 px-6 py-3 font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-      >
-        {submitting ? "Saving..." : submitLabel}
-      </button>
+      <div className="flex justify-end border-t border-border pt-5">
+        <Button type="submit" loading={submitting} size="lg">
+          {submitting ? "Saving..." : submitLabel}
+        </Button>
+      </div>
     </form>
   );
 }

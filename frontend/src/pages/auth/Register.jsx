@@ -1,7 +1,32 @@
 import { useState } from "react";
-import { Link, useNavigate, Navigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
+
+import { motion, AnimatePresence } from "framer-motion";
+
+import {
+  UserRound,
+  Mail,
+  UserPlus,
+  ArrowRight,
+  CheckCircle2,
+  ShieldCheck,
+} from "lucide-react";
+
+import toast from "react-hot-toast";
+
 import { registerUser } from "../../api/auth.api";
 import { useAuth } from "../../hooks/useAuth";
+
+import Input from "../../components/ui/Input";
+import PasswordInput from "../../components/ui/PasswordInput";
+import Button from "../../components/ui/Button";
+
+import AuthHeader from "../../components/auth/AuthHeader";
+import AuthError from "../../components/auth/AuthError";
+import PasswordStrength from "../../components/auth/PasswordStrength";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
+
+import { fadeInUp, staggerContainer } from "../../lib/animations";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -17,39 +42,37 @@ export default function Register() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const fields = [
-    {
-      name: "name",
-      label: "Full name",
-      type: "text",
-      autoComplete: "name",
-    },
-    {
-      name: "email",
-      label: "Email address",
-      type: "email",
-      autoComplete: "email",
-    },
-    {
-      name: "password",
-      label: "Password",
-      type: "password",
-      autoComplete: "new-password",
-    },
-    {
-      name: "confirmPassword",
-      label: "Confirm password",
-      type: "password",
-      autoComplete: "new-password",
-    },
-  ];
+  const passwordsMatch =
+    form.confirmPassword.length > 0 && form.password === form.confirmPassword;
+
+  const passwordMismatch =
+    form.confirmPassword.length > 0 && form.password !== form.confirmPassword;
+
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+
+    setForm((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+
+    if (error) setError("");
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+
+    if (submitting) return;
+
     setError("");
 
+    if (!form.name.trim()) {
+      setError("Please enter your full name.");
+      return;
+    }
+
     if (form.password !== form.confirmPassword) {
-      setError("Passwords do not match");
+      setError("Passwords do not match.");
       return;
     }
 
@@ -57,24 +80,28 @@ export default function Register() {
 
     try {
       await registerUser({
-        name: form.name,
-        email: form.email,
+        name: form.name.trim(),
+        email: form.email.trim(),
         password: form.password,
       });
+
+      toast.success("Account created successfully! You can now sign in.");
 
       navigate("/login", { replace: true });
     } catch (error) {
       setError(
         error.response?.data?.errors?.[0]?.message ||
           error.response?.data?.message ||
-          "Registration failed",
+          "Unable to create your account. Please try again.",
       );
     } finally {
       setSubmitting(false);
     }
   };
 
-  if (loading) return <p>Loading...</p>;
+  if (loading) {
+    return <LoadingSpinner message="Preparing your workspace..." />;
+  }
 
   if (user) {
     return (
@@ -86,58 +113,145 @@ export default function Register() {
   }
 
   return (
-    <div>
-      <h1 className="text-3xl font-bold">Create an account</h1>
+    <motion.div
+      variants={staggerContainer}
+      initial="hidden"
+      animate="visible"
+      className="w-full"
+    >
+      <AuthHeader
+        icon={UserPlus}
+        eyebrow="Start your journey"
+        title="Create an account."
+        description="Join Mini LMS and take the next step in your learning journey."
+      />
 
-      <p className="text-slate-500 mt-2 mb-8">
-        Start your learning journey today.
-      </p>
-
-      {error && (
-        <p role="alert" className="text-red-600 mb-4">
-          {error}
-        </p>
-      )}
+      <AuthError error={error} onDismiss={() => setError("")} />
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        {fields.map((field) => (
-          <div key={field.name}>
-            <label htmlFor={field.name}>{field.label}</label>
+        <motion.div variants={fadeInUp}>
+          <Input
+            id="name"
+            name="name"
+            label="Full name"
+            icon={UserRound}
+            placeholder="Enter your full name"
+            autoComplete="name"
+            required
+            disabled={submitting}
+            value={form.name}
+            onChange={handleChange}
+          />
+        </motion.div>
 
-            <input
-              id={field.name}
-              type={field.type}
-              autoComplete={field.autoComplete}
-              required
-              value={form[field.name]}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  [field.name]: e.target.value,
-                })
-              }
-              className="w-full border rounded-lg
-                p-3 mt-1"
-            />
-          </div>
-        ))}
+        <motion.div variants={fadeInUp}>
+          <Input
+            id="email"
+            name="email"
+            label="Email address"
+            type="email"
+            icon={Mail}
+            placeholder="you@example.com"
+            autoComplete="email"
+            required
+            disabled={submitting}
+            value={form.email}
+            onChange={handleChange}
+          />
+        </motion.div>
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full bg-slate-950 text-white
-            rounded-lg p-3 disabled:opacity-50"
-        >
-          {submitting ? "Creating account..." : "Create account"}
-        </button>
+        <motion.div variants={fadeInUp} className="space-y-3">
+          <PasswordInput
+            id="password"
+            name="password"
+            label="Password"
+            placeholder="Create a password"
+            autoComplete="new-password"
+            required
+            disabled={submitting}
+            value={form.password}
+            onChange={handleChange}
+          />
+
+          <PasswordStrength password={form.password} />
+        </motion.div>
+
+        <motion.div variants={fadeInUp}>
+          <PasswordInput
+            id="confirmPassword"
+            name="confirmPassword"
+            label="Confirm password"
+            placeholder="Re-enter your password"
+            autoComplete="new-password"
+            required
+            disabled={submitting}
+            value={form.confirmPassword}
+            onChange={handleChange}
+            error={passwordMismatch ? "Passwords do not match." : undefined}
+          />
+
+          <AnimatePresence>
+            {passwordsMatch && (
+              <motion.p
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="mt-2 flex items-center gap-1.5
+                           text-xs font-medium text-success"
+              >
+                <CheckCircle2 size={14} />
+                Passwords match
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </motion.div>
+
+        <motion.div variants={fadeInUp} className="pt-3">
+          <Button
+            type="submit"
+            size="lg"
+            loading={submitting}
+            disabled={passwordMismatch}
+            className="w-full shadow-glow"
+          >
+            {submitting ? "Creating account..." : "Create account"}
+
+            {!submitting && <ArrowRight size={18} />}
+          </Button>
+        </motion.div>
       </form>
 
-      <p className="mt-6 text-center">
-        Already have an account?{" "}
-        <Link to="/login" className="text-blue-600">
-          Sign in
+      <motion.div variants={fadeInUp} className="my-6 flex items-center gap-4">
+        <div className="h-px flex-1 bg-border" />
+
+        <span className="text-xs text-muted-foreground">Already a member?</span>
+
+        <div className="h-px flex-1 bg-border" />
+      </motion.div>
+
+      <motion.div variants={fadeInUp}>
+        <Link
+          to="/login"
+          className="flex h-12 w-full items-center
+                     justify-center gap-2 rounded-xl
+                     border border-border bg-surface
+                     text-sm font-semibold text-foreground
+                     transition-colors hover:border-primary/30
+                     hover:bg-primary-soft hover:text-primary"
+        >
+          Sign in to your account
+          <ArrowRight size={16} />
         </Link>
-      </p>
-    </div>
+      </motion.div>
+
+      <motion.div
+        variants={fadeInUp}
+        className="mt-6 flex items-center justify-center
+                   gap-2 text-xs text-muted-foreground"
+      >
+        <ShieldCheck size={15} />
+        Your personal learning journey starts here.
+      </motion.div>
+    </motion.div>
   );
 }

@@ -33,22 +33,20 @@ export default function CreateCourse() {
   };
 
   return (
-    <main className="mx-auto max-w-4xl p-6">
+    <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      {" "}
       <Link
         to="/admin/courses"
-        className="mb-6 flex items-center gap-2 text-slate-500"
+        className="mb-6 flex items-center gap-2 text-muted-foreground"
       >
         <ArrowLeft size={18} />
         Back to courses
       </Link>
-
       <h1 className="text-3xl font-bold">Create a new course</h1>
-
-      <p className="mt-2 text-slate-500">
+      <p className="mt-2 text-muted-foreground">
         Your new course will be saved as a draft.
       </p>
-
-      <div className="mt-8 rounded-2xl border bg-white p-6">
+      <div className="mt-8 rounded-2xl border border-border bg-surface p-5 shadow-card sm:p-8">
         <CourseForm onSubmit={handleCreate} submitting={submitting} />
       </div>
     </main>

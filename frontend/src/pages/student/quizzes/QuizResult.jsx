@@ -1,3 +1,4 @@
+import LoadingSpinner from "../../../components/common/LoadingSpinner";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -31,52 +32,52 @@ export default function QuizResult() {
     };
   }, [attemptId]);
 
-  if (loading) return <p className="p-8">Loading results...</p>;
+  if (loading) return <LoadingSpinner message="Loading results..." />;
 
   if (!result) {
     return <p role="alert">{error || "Result not found"}</p>;
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 p-8">
+    <div className="mx-auto max-w-5xl space-y-8 p-4 sm:p-6">
       <motion.section
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="space-y-5 rounded-2xl border bg-white
+        className="space-y-5 rounded-2xl border border-border bg-surface
                    p-8 text-center"
       >
-        <h1 className="text-3xl font-bold">Quiz Results</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Quiz Results</h1>
 
         <h2 className="text-xl">{result.quiz.title}</h2>
 
         <p
           className={`text-2xl font-bold ${
-            result.passed ? "text-green-600" : "text-red-600"
+            result.passed ? "text-success" : "text-destructive"
           }`}
         >
           {result.passed ? "Congratulations! You passed." : "Keep practicing!"}
         </p>
 
-        <div className="text-5xl font-bold text-indigo-600">
+        <div className="mx-auto flex h-40 w-40 flex-col items-center justify-center rounded-full border-8 border-primary/20 bg-primary-soft text-4xl font-bold text-primary">
           {result.score}/{result.totalMarks}
         </div>
 
         <p className="text-xl">{result.percentage}%</p>
 
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-xl bg-green-50 p-4">
+          <div className="rounded-xl bg-success-soft p-4">
             <p>Correct answers</p>
             <p className="text-2xl font-bold">{result.correctAnswers}</p>
           </div>
 
-          <div className="rounded-xl bg-red-50 p-4">
+          <div className="rounded-xl bg-destructive-soft p-4">
             <p>Incorrect answers</p>
             <p className="text-2xl font-bold">
-              {result.totalQuestions - result.correctAnswers}
+              {Math.max(0, result.totalQuestions - result.correctAnswers)}
             </p>
           </div>
 
-          <div className="rounded-xl bg-gray-100 p-4">
+          <div className="rounded-xl bg-surface-secondary p-4">
             <p>Passing marks</p>
             <p className="text-2xl font-bold">{result.quiz.passingMarks}</p>
           </div>
@@ -87,10 +88,13 @@ export default function QuizResult() {
         <h2 className="text-2xl font-bold">Answer Review</h2>
 
         {result.answers.map((answer, index) => (
-          <article
+          <motion.article
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22 }}
             key={answer.id}
-            className={`space-y-3 rounded-xl border p-6 ${
-              answer.isCorrect ? "border-green-300" : "border-red-300"
+            className={`space-y-3 rounded-xl border border-border p-6 ${
+              answer.isCorrect ? "border-success/30" : "border-destructive/30"
             }`}
           >
             <div className="flex justify-between gap-4">
@@ -103,37 +107,42 @@ export default function QuizResult() {
               </span>
             </div>
 
-            <p className={answer.isCorrect ? "text-green-600" : "text-red-600"}>
+            <p
+              className={answer.isCorrect ? "text-success" : "text-destructive"}
+            >
               {answer.isCorrect ? "Correct" : "Incorrect"}
             </p>
 
             <p>Your answer: {answer.question.options[answer.selectedOption]}</p>
 
-            <p className="text-green-700">
+            <p className="text-success">
               Correct answer:{" "}
               {answer.question.options[answer.question.correctOption]}
             </p>
-          </article>
+          </motion.article>
         ))}
       </section>
 
       <div className="flex flex-wrap gap-4">
         <Link
           to={`/student/quizzes/${result.quiz.id}`}
-          className="rounded-lg bg-indigo-600
-                     px-5 py-3 text-white"
+          className="rounded-xl bg-primary hover:bg-primary-hover transition-colors
+                     px-5 py-3 text-primary-foreground"
         >
           Retake Quiz
         </Link>
 
         <Link
           to={`/student/quizzes/${result.quiz.id}/attempts`}
-          className="rounded-lg border px-5 py-3"
+          className="rounded-xl border border-border hover:bg-surface-hover transition-colors px-5 py-3"
         >
           View Attempts
         </Link>
 
-        <Link to="/student/my-courses" className="rounded-lg border px-5 py-3">
+        <Link
+          to="/student/my-courses"
+          className="rounded-xl border border-border hover:bg-surface-hover transition-colors px-5 py-3"
+        >
           My Courses
         </Link>
       </div>

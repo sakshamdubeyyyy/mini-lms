@@ -86,14 +86,13 @@ export default function EditCourse() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl p-6">
-      <Link to="/admin/courses" className="text-indigo-600">
+    <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      {" "}
+      <Link to="/admin/courses" className="text-primary">
         Back to courses
       </Link>
-
       <h1 className="mt-6 text-3xl font-bold">Edit course</h1>
-
-      <div className="mt-8 rounded-2xl border bg-white p-6">
+      <div className="mt-8 rounded-2xl border border-border bg-surface p-5 shadow-card sm:p-8">
         <CourseForm
           key={course.id}
           initialValues={{

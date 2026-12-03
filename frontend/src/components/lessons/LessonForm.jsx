@@ -16,6 +16,7 @@ export default function LessonForm({
 
   const handleChange = (event) => {
     const { name, value } = event.target;
+    event.target.setCustomValidity("");
 
     setForm((previous) => ({
       ...previous,
@@ -26,6 +27,13 @@ export default function LessonForm({
   const handleSubmit = (event) => {
     event.preventDefault();
 
+    if (form.title.trim().length < 3) {
+      event.currentTarget.elements.title.setCustomValidity(
+        "Enter at least 3 non-space characters.",
+      );
+      event.currentTarget.elements.title.reportValidity();
+      return;
+    }
     onSubmit({
       title: form.title.trim(),
       description: form.description.trim() || null,
@@ -36,12 +44,12 @@ export default function LessonForm({
   };
 
   const inputClass =
-    "w-full rounded-lg border px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-500";
+    "w-full rounded-xl border border-border bg-background text-foreground px-4 py-3 outline-none focus:ring-2 focus:ring-primary";
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-5 rounded-xl border bg-white p-6"
+      className="space-y-6 rounded-2xl border border-border bg-surface p-5 shadow-card sm:p-8"
     >
       <div>
         <label htmlFor="title" className="mb-2 block font-medium">
@@ -86,7 +94,7 @@ export default function LessonForm({
           name="content"
           value={form.content}
           onChange={handleChange}
-          rows={10}
+          rows={12}
           maxLength={50000}
           className={inputClass}
         />
@@ -104,6 +112,7 @@ export default function LessonForm({
           value={form.videoUrl}
           onChange={handleChange}
           placeholder="https://..."
+          pattern="https://.+"
           className={inputClass}
         />
       </div>
@@ -129,8 +138,8 @@ export default function LessonForm({
       <button
         type="submit"
         disabled={submitting}
-        className="rounded-lg bg-indigo-600 px-6 py-3
-                   font-medium text-white disabled:opacity-50"
+        className="rounded-xl bg-primary px-6 py-3
+                   font-medium text-primary-foreground disabled:opacity-50"
       >
         {submitting ? "Saving..." : submitLabel}
       </button>

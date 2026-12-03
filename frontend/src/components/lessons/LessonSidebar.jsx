@@ -1,3 +1,4 @@
+import { Check, ListVideo } from "lucide-react";
 import ProgressBar from "../common/ProgressBar";
 
 export default function LessonSidebar({
@@ -5,30 +6,35 @@ export default function LessonSidebar({
   activeLessonId,
   progress,
   onSelectLesson,
+  disabled = false,
 }) {
   return (
-    <aside className="rounded-xl border bg-white p-4">
-      <h2 className="mb-4 text-lg font-semibold">Course Content</h2>
+    <aside className="rounded-2xl border border-border bg-surface p-4 shadow-card xl:sticky xl:top-24">
+      <h2 className="mb-4 text-lg font-semibold">
+        <ListVideo className="mr-2 inline text-primary" size={20} />
+        Course Content
+      </h2>
 
       <ProgressBar percentage={progress?.percentage || 0} />
 
-      <p className="mb-6 mt-2 text-sm text-gray-500">
+      <p className="mb-6 mt-2 text-sm text-muted-foreground">
         {progress?.completedLessons || 0} of {progress?.totalLessons || 0}{" "}
         lessons completed
       </p>
 
-      <div className="space-y-2">
+      <div className="max-h-[50vh] space-y-2 overflow-y-auto">
         {lessons.map((lesson, index) => (
           <button
             key={lesson.id}
+            disabled={disabled}
             onClick={() => onSelectLesson(lesson.id)}
             aria-current={activeLessonId === lesson.id ? "true" : undefined}
             className={`flex w-full items-center gap-3
-              rounded-lg border p-3 text-left transition
+              rounded-xl border border-border p-3 text-left transition
               ${
                 activeLessonId === lesson.id
-                  ? "border-indigo-500 bg-indigo-50"
-                  : "border-gray-200 hover:bg-gray-50"
+                  ? "border-primary bg-primary-soft"
+                  : "border-border hover:bg-surface-hover"
               }`}
           >
             <span
@@ -36,15 +42,17 @@ export default function LessonSidebar({
                 justify-center rounded-full text-sm
                 ${
                   lesson.completed
-                    ? "bg-green-100 text-green-700"
-                    : "bg-gray-100 text-gray-600"
+                    ? "bg-success/10 text-success"
+                    : "bg-surface-secondary text-muted-foreground"
                 }`}
             >
-              {lesson.completed ? "✓" : index + 1}
+              {lesson.completed ? <Check size={16} /> : index + 1}
             </span>
 
             <div>
-              <p className="text-xs text-gray-500">Lesson {index + 1}</p>
+              <p className="text-xs text-muted-foreground">
+                Lesson {index + 1}
+              </p>
 
               <p className="text-sm font-medium">{lesson.title}</p>
             </div>

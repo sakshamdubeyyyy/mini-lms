@@ -3,8 +3,8 @@ import EmptyState from "./EmptyState";
 export default function RecentEnrollments({ enrollments = [] }) {
   return (
     <section
-      className="rounded-2xl border border-slate-200
-                 bg-white p-5 shadow-sm"
+      className="rounded-2xl border border-border
+                 bg-surface p-5 shadow-card"
     >
       <h2 className="mb-5 text-lg font-semibold">Recent Enrollments</h2>
 
@@ -16,7 +16,7 @@ export default function RecentEnrollments({ enrollments = [] }) {
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-slate-600">
+            <thead className="bg-background text-muted-foreground">
               <tr>
                 <th className="p-3">Student</th>
                 <th className="p-3">Course</th>
@@ -27,11 +27,14 @@ export default function RecentEnrollments({ enrollments = [] }) {
 
             <tbody>
               {enrollments.map((enrollment) => (
-                <tr key={enrollment.id} className="border-b border-slate-100">
+                <tr
+                  key={enrollment.id}
+                  className="border-b border-border transition-colors hover:bg-surface-secondary/60"
+                >
                   <td className="p-3">
                     <p className="font-medium">{enrollment.user.name}</p>
 
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-muted-foreground">
                       {enrollment.user.email}
                     </p>
                   </td>
@@ -43,8 +46,8 @@ export default function RecentEnrollments({ enrollments = [] }) {
                       className={`rounded-full px-3 py-1
                                  text-xs font-medium ${
                                    enrollment.status === "COMPLETED"
-                                     ? "bg-green-100 text-green-700"
-                                     : "bg-indigo-100 text-indigo-700"
+                                     ? "bg-success-soft text-success"
+                                     : "bg-primary-soft text-primary"
                                  }`}
                     >
                       {enrollment.status}

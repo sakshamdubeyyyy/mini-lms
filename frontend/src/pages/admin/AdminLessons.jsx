@@ -1,3 +1,6 @@
+import { useConfirm } from "../../components/ui/ConfirmProvider";
+import { ArrowLeft, Plus, BookOpen, Pencil, Trash2 } from "lucide-react";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -5,6 +8,7 @@ import { getLessons, deleteLesson } from "../../api/lesson.api";
 
 export default function AdminLessons() {
   const { courseId } = useParams();
+  const confirm = useConfirm();
 
   const [lessons, setLessons] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -36,8 +40,10 @@ export default function AdminLessons() {
   }, [courseId]);
 
   const handleDelete = async (lessonId) => {
-    const confirmed = window.confirm(
-      "Delete this lesson? Student completion records for this lesson will also be deleted.",
+    if (deletingId !== null) return;
+    const confirmed = await confirm(
+      "Student completion records for this lesson will also be deleted.",
+      { title: "Delete lesson?", label: "Delete lesson", destructive: true },
     );
 
     if (!confirmed) return;
@@ -59,35 +65,42 @@ export default function AdminLessons() {
   };
 
   if (loading) {
-    return <p className="p-6">Loading lessons...</p>;
+    return <LoadingSpinner message="Loading lessons..." />;
   }
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="workspace-page space-y-6">
       <Link
         to={`/admin/courses/${courseId}`}
-        className="text-sm text-indigo-600"
+        className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary"
       >
-        Back to Course
+        <ArrowLeft size={16} /> Back to course
       </Link>
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold">Manage Lessons</h1>
 
         <Link
           to={`/admin/courses/${courseId}/lessons/create`}
-          className="rounded-lg bg-indigo-600 px-4 py-2
-                     font-medium text-white"
+          className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2
+                     font-medium text-primary-foreground"
         >
-          + Add Lesson
+          <Plus size={18} /> Add lesson
         </Link>
       </div>
 
-      {error && <p className="text-red-600">{error}</p>}
+      {error && (
+        <p
+          role="alert"
+          className="rounded-xl bg-destructive/10 p-4 text-destructive"
+        >
+          {error}
+        </p>
+      )}
 
-      <div className="overflow-x-auto rounded-xl border">
-        <table className="w-full text-left">
-          <thead className="bg-gray-50">
+      <div className="overflow-x-auto rounded-2xl border border-border bg-surface shadow-card">
+        <table className="w-full min-w-[540px] text-left">
+          <thead className="bg-surface-secondary">
             <tr>
               <th className="p-4">Order</th>
               <th className="p-4">Lesson</th>
@@ -97,28 +110,44 @@ export default function AdminLessons() {
 
           <tbody>
             {lessons.map((lesson) => (
-              <tr key={lesson.id} className="border-t">
-                <td className="p-4">{lesson.orderIndex}</td>
+              <tr
+                key={lesson.id}
+                className="border-t border-border hover:bg-surface-hover transition-colors"
+              >
+                <td className="p-4">
+                  <span className="inline-flex size-9 items-center justify-center rounded-lg bg-primary-soft font-semibold text-primary">
+                    {lesson.orderIndex}
+                  </span>
+                </td>
 
                 <td className="p-4">
-                  <p className="font-medium">{lesson.title}</p>
+                  <p className="flex items-center gap-2 font-medium">
+                    <BookOpen
+                      size={16}
+                      className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-2 text-sm hover:bg-surface-secondary"
+                    />
+                    {lesson.title}
+                  </p>
 
-                  <p className="text-sm text-gray-500">{lesson.description}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {lesson.description}
+                  </p>
                 </td>
 
                 <td className="space-x-4 whitespace-nowrap p-4">
                   <Link
                     to={`/admin/courses/${courseId}/lessons/${lesson.id}/edit`}
-                    className="text-indigo-600"
+                    className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-2 text-sm hover:bg-surface-secondary"
                   >
-                    Edit
+                    <Pencil size={14} /> Edit
                   </Link>
 
                   <button
                     disabled={deletingId !== null}
                     onClick={() => handleDelete(lesson.id)}
-                    className="text-red-600 disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm text-destructive hover:bg-destructive-soft disabled:opacity-50"
                   >
+                    <Trash2 size={14} />{" "}
                     {deletingId === lesson.id ? "Deleting..." : "Delete"}
                   </button>
                 </td>
@@ -127,7 +156,10 @@ export default function AdminLessons() {
 
             {lessons.length === 0 && (
               <tr>
-                <td colSpan={3} className="p-8 text-center text-gray-500">
+                <td
+                  colSpan={3}
+                  className="p-8 text-center text-muted-foreground"
+                >
                   No lessons found. Create your first lesson.
                 </td>
               </tr>

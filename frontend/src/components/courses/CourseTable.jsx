@@ -5,13 +5,13 @@ import { BookOpen } from "lucide-react";
 import CourseStatusBadge from "./CourseStatusBadge.jsx";
 
 const actionClass =
-  "rounded-md border px-3 py-1.5 text-xs font-medium hover:bg-slate-50 disabled:opacity-40";
+  "rounded-lg border border-border px-3 py-1.5 text-xs font-medium hover:bg-surface-secondary disabled:opacity-40";
 
 export default function CourseTable({ courses, onAction, busyId }) {
   return (
-    <div className="overflow-x-auto rounded-xl border bg-white">
-      <table className="w-full text-left text-sm">
-        <thead className="bg-slate-50 text-slate-600">
+    <div className="overflow-x-auto rounded-xl border border-border bg-surface">
+      <table className="w-full min-w-[900px] text-left text-sm">
+        <thead className="bg-surface-secondary text-muted-foreground">
           <tr>
             {[
               "Course",
@@ -28,9 +28,12 @@ export default function CourseTable({ courses, onAction, busyId }) {
           </tr>
         </thead>
 
-        <tbody className="divide-y">
+        <tbody className="divide-y divide-border">
           {courses.map((course) => (
-            <tr key={course.id}>
+            <tr
+              key={course.id}
+              className="transition-colors hover:bg-surface-hover"
+            >
               <td className="px-5 py-4">
                 <div className="flex items-center gap-3">
                   {course.thumbnail ? (
@@ -40,20 +43,26 @@ export default function CourseTable({ courses, onAction, busyId }) {
                       className="h-12 w-16 rounded-lg object-cover"
                     />
                   ) : (
-                    <div className="flex h-12 w-16 items-center justify-center rounded-lg bg-indigo-50">
-                      <BookOpen className="text-indigo-600" />
+                    <div className="flex h-12 w-16 items-center justify-center rounded-lg bg-primary-soft">
+                      <BookOpen className="text-primary" />
                     </div>
                   )}
 
                   <div>
                     <p className="font-semibold">{course.title}</p>
 
-                    <p className="text-xs text-slate-500">{course.category}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {course.category}
+                    </p>
                   </div>
                 </div>
               </td>
 
-              <td className="px-5 py-4">{course.level.replaceAll("_", " ")}</td>
+              <td className="px-5 py-4">
+                <span className="rounded-lg bg-surface-secondary px-2.5 py-1 text-xs font-medium capitalize text-muted-foreground">
+                  {course.level.toLowerCase().replaceAll("_", " ")}
+                </span>
+              </td>
 
               <td className="px-5 py-4">{course._count.lessons}</td>
 
@@ -105,7 +114,7 @@ export default function CourseTable({ courses, onAction, busyId }) {
                     <button
                       disabled={Boolean(busyId)}
                       onClick={() => onAction("archive", course)}
-                      className={`${actionClass} text-red-600`}
+                      className={`${actionClass} text-destructive`}
                     >
                       Archive
                     </button>

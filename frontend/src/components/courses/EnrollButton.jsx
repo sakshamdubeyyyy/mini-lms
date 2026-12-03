@@ -95,8 +95,8 @@ export default function EnrollButton({ courseId }) {
       <button
         onClick={handleEnroll}
         disabled={checking || enrolling}
-        className="w-full rounded-lg bg-indigo-600 px-6 py-3
-                   font-semibold text-white hover:bg-indigo-700
+        className="w-full rounded-lg bg-primary px-6 py-3
+                   font-semibold text-primary-foreground hover:bg-primary-hover
                    disabled:opacity-50"
       >
         {checking
@@ -108,7 +108,11 @@ export default function EnrollButton({ courseId }) {
               : "Enroll Now"}
       </button>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

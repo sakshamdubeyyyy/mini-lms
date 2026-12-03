@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getMyEnrollments } from "../../api/enrollment.api";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
 import ProgressBar from "../../components/common/ProgressBar";
 
 export default function MyCourses() {
@@ -39,19 +40,23 @@ export default function MyCourses() {
   ).length;
 
   if (loading) {
-    return <p className="p-6">Loading your courses...</p>;
+    return <LoadingSpinner message="Loading your courses..." />;
   }
 
   if (error) {
-    return <p className="p-6 text-red-600">{error}</p>;
+    return (
+      <p role="alert" className="p-6 text-destructive">
+        {error}
+      </p>
+    );
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 p-6">
+    <div className="mx-auto max-w-7xl space-y-8 px-4 py-6 sm:px-6 lg:px-8">
       <div>
         <h1 className="text-3xl font-bold">My Courses</h1>
 
-        <p className="mt-2 text-gray-500">
+        <p className="mt-2 text-muted-foreground">
           Continue learning and track your progress.
         </p>
       </div>
@@ -67,12 +72,15 @@ export default function MyCourses() {
             value: enrollments.length - completedCourses,
           },
           {
-            label: "Lessons Completed",
+            label: "Completed Courses",
             value: completedCourses,
           },
         ].map((stat) => (
-          <div key={stat.label} className="rounded-xl border bg-white p-5">
-            <p className="text-gray-500">{stat.label}</p>
+          <div
+            key={stat.label}
+            className="rounded-xl border border-border bg-surface p-5"
+          >
+            <p className="text-muted-foreground">{stat.label}</p>
 
             <p className="mt-2 text-3xl font-bold">{stat.value}</p>
           </div>
@@ -80,17 +88,17 @@ export default function MyCourses() {
       </div>
 
       {enrollments.length === 0 ? (
-        <div className="rounded-xl border p-10 text-center">
+        <div className="rounded-xl border border-border p-10 text-center">
           <h2 className="text-xl font-semibold">No enrolled courses</h2>
 
-          <p className="mt-2 text-gray-500">
+          <p className="mt-2 text-muted-foreground">
             Explore our courses to start learning.
           </p>
 
           <Link
             to="/courses"
             className="mt-5 inline-block rounded-lg
-                       bg-indigo-600 px-5 py-3 text-white"
+                       bg-primary px-5 py-3 text-primary-foreground"
           >
             Browse Courses
           </Link>
@@ -100,8 +108,8 @@ export default function MyCourses() {
           {enrollments.map(({ id, course, progress }) => (
             <div
               key={id}
-              className="overflow-hidden rounded-xl border
-                         bg-white shadow-sm"
+              className="overflow-hidden rounded-xl border border-border
+                         bg-surface shadow-card"
             >
               {course.thumbnail ? (
                 <img
@@ -112,26 +120,26 @@ export default function MyCourses() {
               ) : (
                 <div
                   className="flex h-44 items-center
-                                justify-center bg-indigo-100"
+                                justify-center bg-primary-soft"
                 >
-                  <span className="font-semibold text-indigo-600">
+                  <span className="font-semibold text-primary">
                     {course.category || "Course"}
                   </span>
                 </div>
               )}
 
               <div className="space-y-4 p-5">
-                <p className="text-sm text-indigo-600">{course.category}</p>
+                <p className="text-sm text-primary">{course.category}</p>
 
                 <h2 className="text-xl font-semibold">{course.title}</h2>
 
-                <p className="line-clamp-2 text-sm text-gray-500">
+                <p className="line-clamp-2 text-sm text-muted-foreground">
                   {course.shortDescription || course.description}
                 </p>
 
                 <ProgressBar percentage={progress.percentage} />
 
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-muted-foreground">
                   {progress.completedLessons} of {progress.totalLessons} lessons
                   completed
                 </p>
@@ -139,15 +147,15 @@ export default function MyCourses() {
                 {course.status === "PUBLISHED" ? (
                   <Link
                     to={`/student/courses/${course.id}/learn`}
-                    className="block rounded-lg bg-indigo-600
-                               py-3 text-center font-medium text-white"
+                    className="block rounded-lg bg-primary
+                               py-3 text-center font-medium text-primary-foreground"
                   >
                     {progress.isCompleted
                       ? "Review Course"
                       : "Continue Learning"}
                   </Link>
                 ) : (
-                  <p className="rounded-lg bg-gray-100 p-3 text-center">
+                  <p className="rounded-lg bg-surface-secondary p-3 text-center">
                     Course currently unavailable
                   </p>
                 )}

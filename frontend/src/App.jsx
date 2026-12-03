@@ -1,142 +1,219 @@
+import ConfirmProvider from "./components/ui/ConfirmProvider";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 
 // Layouts
 import AuthLayout from "./layouts/AuthLayout";
+import DashboardLayout from "./components/layout/DashboardLayout";
 
-// Phase 2 – Authentication and Authorization
+// Authentication
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
-import AdminDashboard from "./pages/admin/AdminDashboard";
-import StudentDashboard from "./pages/student/StudentDashboard";
 import Unauthorized from "./pages/Unauthorized";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 
-// Phase 3 – Course Management
+// Dashboards
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import StudentDashboard from "./pages/student/StudentDashboard";
+
+// Courses
 import AdminCourses from "./components/courses/AdminCourses";
 import CreateCourse from "./components/courses/CreateCourse";
 import EditCourse from "./components/courses/EditCourse";
 import CourseCatalog from "./pages/student/CourseCatalog";
 import CourseDetails from "./components/courses/CourseDetails";
 
-// Phase 4 – Student Enrollment and Learning
+// Enrollment and learning
 import MyCourses from "./pages/student/MyCourses";
 import CourseLearning from "./pages/student/CourseLearning";
 
-// Phase 4 – Admin Lesson Management
+// Lesson management
 import AdminLessons from "./pages/admin/AdminLessons";
 import CreateLesson from "./pages/admin/CreateLesson";
 import EditLesson from "./pages/admin/EditLesson";
 
+// Quiz management
 import AdminQuizzes from "./pages/admin/quizzes/AdminQuizzes";
 import ManageQuiz from "./pages/admin/quizzes/ManageQuiz";
+
+// Student assessments
 import TakeQuiz from "./pages/student/quizzes/TakeQuiz";
 import QuizResult from "./pages/student/quizzes/QuizResult";
 import QuizAttempts from "./pages/student/quizzes/QuizAttempts";
+
+import { useAuth } from "./hooks/useAuth";
+
+function HomeRedirect() {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div
+        role="status"
+        className="flex min-h-dvh items-center
+                   justify-center bg-background"
+      >
+        <div
+          aria-label="Loading"
+          className="h-8 w-8 animate-spin rounded-full
+                     border-2 border-border border-t-primary"
+        />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return (
+    <Navigate
+      to={user.role === "ADMIN" ? "/admin/dashboard" : "/student/dashboard"}
+      replace
+    />
+  );
+}
 
 export default function App() {
   return (
     <>
       <Toaster
         position="top-right"
+        gutter={12}
         toastOptions={{
           duration: 3000,
+          style: {
+            background: "var(--lms-surface-elevated)",
+            color: "var(--lms-foreground)",
+            border: "1px solid var(--lms-border)",
+            borderRadius: "14px",
+            padding: "14px 16px",
+            fontSize: "14px",
+            boxShadow: "var(--lms-shadow-elevated)",
+          },
+          success: {
+            iconTheme: {
+              primary: "var(--lms-success)",
+              secondary: "var(--lms-surface)",
+            },
+          },
+          error: {
+            iconTheme: {
+              primary: "var(--lms-destructive)",
+              secondary: "var(--lms-surface)",
+            },
+          },
         }}
       />
+      <ConfirmProvider>
+        <Routes>
+          {/* Home */}
 
-      <Routes>
-        {/* Default Route */}
-        <Route path="/" element={<Navigate to="/login" replace />} />
+          <Route path="/" element={<HomeRedirect />} />
 
-        {/* Authentication Routes */}
-        <Route element={<AuthLayout />}>
-          <Route path="/login" element={<Login />} />
+          {/* Authentication */}
 
-          <Route path="/register" element={<Register />} />
-        </Route>
+          <Route element={<AuthLayout />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+          </Route>
 
-        {/* Admin Routes */}
-        <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
-          {/* Admin Dashboard */}
-          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          {/* Authenticated workspace */}
 
-          {/* Phase 3 – Course Management */}
-          <Route path="/admin/courses" element={<AdminCourses />} />
+          <Route element={<ProtectedRoute />}>
+            <Route element={<DashboardLayout />}>
+              {/* Admin routes */}
 
-          <Route path="/admin/courses/create" element={<CreateCourse />} />
+              <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
+                <Route path="/admin/dashboard" element={<AdminDashboard />} />
 
-          <Route path="/admin/courses/:id/edit" element={<EditCourse />} />
+                <Route path="/admin/courses" element={<AdminCourses />} />
 
-          <Route
-            path="/admin/courses/:id"
-            element={<CourseDetails isAdmin />}
-          />
+                <Route
+                  path="/admin/courses/create"
+                  element={<CreateCourse />}
+                />
 
-          {/* Phase 4 – Lesson Management */}
-          <Route
-            path="/admin/courses/:courseId/lessons"
-            element={<AdminLessons />}
-          />
+                <Route
+                  path="/admin/courses/:id/edit"
+                  element={<EditCourse />}
+                />
 
-          <Route
-            path="/admin/courses/:courseId/lessons/create"
-            element={<CreateLesson />}
-          />
+                <Route
+                  path="/admin/courses/:id"
+                  element={<CourseDetails isAdmin />}
+                />
 
-          <Route
-            path="/admin/courses/:courseId/lessons/:lessonId/edit"
-            element={<EditLesson />}
-          />
-          <Route
-            path="/admin/courses/:courseId/quizzes"
-            element={<AdminQuizzes />}
-          />
+                <Route
+                  path="/admin/courses/:courseId/lessons"
+                  element={<AdminLessons />}
+                />
 
-          <Route path="/admin/quizzes/:quizId" element={<ManageQuiz />} />
-        </Route>
+                <Route
+                  path="/admin/courses/:courseId/lessons/create"
+                  element={<CreateLesson />}
+                />
 
-        {/* Student Routes */}
-        <Route element={<ProtectedRoute allowedRoles={["STUDENT"]} />}>
-          {/* Student Dashboard */}
-          <Route path="/student/dashboard" element={<StudentDashboard />} />
+                <Route
+                  path="/admin/courses/:courseId/lessons/:lessonId/edit"
+                  element={<EditLesson />}
+                />
 
-          {/* Phase 4 – Student Enrollment */}
-          <Route path="/student/my-courses" element={<MyCourses />} />
+                <Route
+                  path="/admin/courses/:courseId/quizzes"
+                  element={<AdminQuizzes />}
+                />
 
-          {/* Phase 4 – Course Learning and Progress */}
-          <Route
-            path="/student/courses/:courseId/learn"
-            element={<CourseLearning />}
-          />
+                <Route path="/admin/quizzes/:quizId" element={<ManageQuiz />} />
+              </Route>
 
-          <Route path="/student/quizzes/:quizId" element={<TakeQuiz />} />
+              {/* Student routes */}
 
-          <Route
-            path="/student/quizzes/:quizId/attempts"
-            element={<QuizAttempts />}
-          />
+              <Route element={<ProtectedRoute allowedRoles={["STUDENT"]} />}>
+                <Route
+                  path="/student/dashboard"
+                  element={<StudentDashboard />}
+                />
 
-          <Route
-            path="/student/quiz-results/:attemptId"
-            element={<QuizResult />}
-          />
-        </Route>
+                <Route path="/student/my-courses" element={<MyCourses />} />
 
-        {/* Shared Course Routes */}
-        <Route element={<ProtectedRoute allowedRoles={["STUDENT", "ADMIN"]} />}>
-          <Route path="/courses" element={<CourseCatalog />} />
+                <Route
+                  path="/student/courses/:courseId/learn"
+                  element={<CourseLearning />}
+                />
 
-          <Route path="/courses/:id" element={<CourseDetails />} />
-        </Route>
+                <Route path="/student/quizzes/:quizId" element={<TakeQuiz />} />
 
-        {/* Unauthorized Route */}
-        <Route element={<ProtectedRoute />}>
-          <Route path="/unauthorized" element={<Unauthorized />} />
-        </Route>
+                <Route
+                  path="/student/quizzes/:quizId/attempts"
+                  element={<QuizAttempts />}
+                />
 
-        {/* Fallback Route */}
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+                <Route
+                  path="/student/quiz-results/:attemptId"
+                  element={<QuizResult />}
+                />
+              </Route>
+
+              {/* Shared routes */}
+
+              <Route
+                element={<ProtectedRoute allowedRoles={["ADMIN", "STUDENT"]} />}
+              >
+                <Route path="/courses" element={<CourseCatalog />} />
+
+                <Route path="/courses/:id" element={<CourseDetails />} />
+              </Route>
+
+              <Route path="/unauthorized" element={<Unauthorized />} />
+            </Route>
+          </Route>
+
+          {/* Fallback */}
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </ConfirmProvider>
     </>
   );
 }

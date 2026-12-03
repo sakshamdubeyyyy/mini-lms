@@ -1,3 +1,5 @@
+import LoadingSpinner from "../../components/common/LoadingSpinner";
+import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getLessons, getLessonById } from "../../api/lesson.api";
@@ -8,6 +10,12 @@ import CourseQuizzes from "../../components/quizzes/CourseQuizzes";
 
 export default function CourseLearning() {
   const { courseId } = useParams();
+  return <LearningWorkspace key={courseId} courseId={courseId} />;
+}
+
+function LearningWorkspace({ courseId }) {
+  const reduced = useReducedMotion();
+  const [retry, setRetry] = useState(0);
 
   const [lessons, setLessons] = useState([]);
   const [activeLessonId, setActiveLessonId] = useState(null);
@@ -89,7 +97,7 @@ export default function CourseLearning() {
     return () => {
       active = false;
     };
-  }, [courseId, activeLessonId]);
+  }, [courseId, activeLessonId, retry]);
 
   // Mark the selected lesson completed.
   const handleComplete = async () => {
@@ -140,14 +148,14 @@ export default function CourseLearning() {
   };
 
   if (loading) {
-    return <p className="p-6">Loading course...</p>;
+    return <LoadingSpinner message="Loading course..." />;
   }
 
   if (error) {
     return (
       <div className="space-y-4 p-6">
-        <p className="text-red-600">{error}</p>
-        <Link to="/student/my-courses" className="text-indigo-600">
+        <p className="text-destructive">{error}</p>
+        <Link to="/student/my-courses" className="text-primary">
           Back to My Courses
         </Link>
       </div>
@@ -155,15 +163,19 @@ export default function CourseLearning() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 p-6">
-      <Link to="/student/my-courses" className="text-sm text-indigo-600">
+    <motion.div
+      initial={reduced ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6"
+    >
+      <Link to="/student/my-courses" className="text-sm text-primary">
         Back to My Courses
       </Link>
 
       {progress?.isCompleted && (
         <div
-          className="rounded-xl border border-green-200
-                   bg-green-50 p-5 text-green-800"
+          className="rounded-2xl border border-border border-success/30
+                   bg-success/10 p-5 text-success"
         >
           Congratulations! You have completed all lessons in this course.
         </div>
@@ -172,18 +184,19 @@ export default function CourseLearning() {
       {/* Course lessons section */}
 
       {lessons.length === 0 ? (
-        <div className="rounded-xl border p-8 text-center">
+        <div className="rounded-2xl border border-border p-8 text-center">
           No lessons are available in this course yet.
         </div>
       ) : (
         <div
           className="grid items-start gap-6
-                   lg:grid-cols-[300px_minmax(0,1fr)]"
+                   xl:grid-cols-[300px_minmax(0,1fr)]"
         >
           <LessonSidebar
             lessons={lessons}
             activeLessonId={activeLessonId}
             progress={progress}
+            disabled={completing}
             onSelectLesson={(lessonId) => {
               if (!completing) {
                 setActiveLessonId(lessonId);
@@ -192,13 +205,38 @@ export default function CourseLearning() {
           />
 
           <div className="space-y-4">
-            {lessonError && <p className="text-red-600">{lessonError}</p>}
+            {lessonError && (
+              <div
+                role="alert"
+                className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-destructive"
+              >
+                {lessonError}
+                {!activeLesson && (
+                  <button
+                    className="ml-3 underline"
+                    onClick={() => setRetry((n) => n + 1)}
+                  >
+                    Retry
+                  </button>
+                )}
+              </div>
+            )}
 
             {lessonLoading ? (
-              <p className="p-6">Loading lesson...</p>
+              <LoadingSpinner message="Loading lesson..." />
             ) : (
               <LessonContent
-                lesson={activeLesson}
+                key={activeLessonId}
+                lesson={
+                  activeLesson
+                    ? {
+                        ...activeLesson,
+                        completed:
+                          lessons.find((l) => l.id === activeLessonId)
+                            ?.completed || activeLesson.completed,
+                      }
+                    : null
+                }
                 completing={completing}
                 onComplete={handleComplete}
                 onPrevious={handlePrevious}
@@ -214,6 +252,6 @@ export default function CourseLearning() {
       {/* Course quizzes and assessments section */}
 
       <CourseQuizzes courseId={courseId} />
-    </div>
+    </motion.div>
   );
 }

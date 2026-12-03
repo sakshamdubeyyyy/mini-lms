@@ -1,3 +1,4 @@
+import LoadingSpinner from "../../components/common/LoadingSpinner";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import LessonForm from "../../components/lessons/LessonForm";
@@ -52,21 +53,25 @@ export default function EditLesson() {
   };
 
   if (loading) {
-    return <p className="p-6">Loading lesson...</p>;
+    return <LoadingSpinner message="Loading lesson..." />;
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 p-6">
-      <Link
-        to={`/admin/courses/${courseId}/lessons`}
-        className="text-indigo-600"
-      >
+    <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6">
+      <Link to={`/admin/courses/${courseId}/lessons`} className="text-primary">
         Back to Lessons
       </Link>
 
       <h1 className="text-3xl font-bold">Edit Lesson</h1>
 
-      {error && <p className="text-red-600">{error}</p>}
+      {error && (
+        <p
+          role="alert"
+          className="rounded-xl bg-destructive/10 p-4 text-destructive"
+        >
+          {error}
+        </p>
+      )}
 
       {lesson && (
         <LessonForm

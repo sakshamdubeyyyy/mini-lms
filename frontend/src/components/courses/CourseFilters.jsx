@@ -1,7 +1,7 @@
 import { Search, X } from "lucide-react";
 
 const inputClass =
-  "w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500";
+  "w-full rounded-lg border border-border bg-surface px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring";
 
 export default function CourseFilters({
   filters,
@@ -18,16 +18,19 @@ export default function CourseFilters({
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <div className="relative min-w-56 flex-1">
-        <Search size={18} className="absolute left-3 top-3 text-slate-400" />
+    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-surface p-4 shadow-card">
+      <div className="relative min-w-0 basis-full flex-1 sm:basis-56">
+        <Search
+          size={18}
+          className="absolute left-3 top-3 text-muted-foreground"
+        />
 
         <input
           aria-label="Search courses"
           value={filters.search}
           placeholder="Search courses..."
           onChange={(event) => update("search", event.target.value)}
-          className={`${inputClass} pl-10`}
+          className={`${inputClass} !pl-10`}
         />
       </div>
 
@@ -116,7 +119,7 @@ export default function CourseFilters({
             page: 1,
           })
         }
-        className="flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm"
+        className="flex items-center gap-2 rounded-lg border border-border px-3 py-2.5 text-sm"
       >
         <X size={16} />
         Reset

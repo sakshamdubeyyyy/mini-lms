@@ -50,7 +50,7 @@ export default function CourseDetails({ isAdmin = false }) {
       <div className="p-8">
         <p role="alert">{error || "Course not found"}</p>
 
-        <Link to={backPath} className="text-indigo-600">
+        <Link to={backPath} className="text-primary">
           Back to courses
         </Link>
       </div>
@@ -58,15 +58,18 @@ export default function CourseDetails({ isAdmin = false }) {
   }
 
   return (
-    <main className="mx-auto max-w-7xl space-y-8 p-6">
+    <main className="mx-auto w-fill min-w-0 max-w-[1600px] space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       {/* Back navigation */}
-      <Link to={backPath} className="flex items-center gap-2 text-slate-500">
+      <Link
+        to={backPath}
+        className="flex items-center gap-2 text-muted-foreground"
+      >
         <ArrowLeft size={18} />
         Back to courses
       </Link>
 
       {/* Course hero section */}
-      <section className="rounded-3xl bg-indigo-950 p-10 text-white">
+      <section className="rounded-3xl brand-gradient p-6 sm:p-10 text-white">
         <div className="flex items-center gap-4">
           <span className="text-sm text-indigo-200">{course.category}</span>
 
@@ -82,7 +85,7 @@ export default function CourseDetails({ isAdmin = false }) {
         <div className="mt-6 flex flex-wrap gap-6 text-sm">
           <span className="flex items-center gap-2">
             <User size={18} />
-            {course.instructor.name}
+            {course.instructor?.name || "Instructor"}
           </span>
 
           <span className="flex items-center gap-2">
@@ -92,7 +95,7 @@ export default function CourseDetails({ isAdmin = false }) {
 
           <span className="flex items-center gap-2">
             <BookOpen size={18} />
-            {course._count.lessons} lessons
+            {course._count?.lessons ?? 0} lessons
           </span>
 
           <span>{course.level.replaceAll("_", " ")}</span>
@@ -103,24 +106,24 @@ export default function CourseDetails({ isAdmin = false }) {
       <div className="grid gap-8 lg:grid-cols-3">
         <section className="space-y-6 lg:col-span-2">
           {/* About course */}
-          <div className="rounded-2xl border bg-white p-6">
+          <div className="rounded-2xl border border-border bg-surface p-6">
             <h2 className="text-2xl font-bold">About this course</h2>
 
-            <p className="mt-4 whitespace-pre-wrap leading-relaxed text-slate-600">
+            <p className="mt-4 whitespace-pre-wrap leading-relaxed text-muted-foreground">
               {course.description}
             </p>
           </div>
 
           {/* Course content */}
-          <div className="rounded-2xl border bg-white p-6">
+          <div className="rounded-2xl border border-border bg-surface p-6">
             <h2 className="text-2xl font-bold">Course content</h2>
 
-            <p className="mt-4 text-slate-500">
-              {course._count.lessons} lessons available.
+            <p className="mt-4 text-muted-foreground">
+              {course._count?.lessons ?? 0} lessons available.
             </p>
 
             {!isAdmin && (
-              <p className="mt-2 text-sm text-slate-500">
+              <p className="mt-2 text-sm text-muted-foreground">
                 Enrollment is required to access course lessons.
               </p>
             )}
@@ -128,7 +131,7 @@ export default function CourseDetails({ isAdmin = false }) {
         </section>
 
         {/* Course information sidebar */}
-        <aside className="h-fit rounded-2xl border bg-white p-5">
+        <aside className="h-fit lg:sticky lg:top-6 rounded-2xl border border-border bg-surface p-5">
           {course.thumbnail ? (
             <img
               src={course.thumbnail}
@@ -136,18 +139,18 @@ export default function CourseDetails({ isAdmin = false }) {
               className="h-48 w-full rounded-xl object-cover"
             />
           ) : (
-            <div className="flex h-48 items-center justify-center rounded-xl bg-indigo-50">
-              <BookOpen size={56} className="text-indigo-500" />
+            <div className="flex h-48 items-center justify-center rounded-xl bg-primary-soft">
+              <BookOpen size={56} className="text-primary" />
             </div>
           )}
 
           <h3 className="mt-5 text-xl font-bold">Course information</h3>
 
-          <div className="mt-4 space-y-3 text-sm text-slate-600">
-            <p>Instructor: {course.instructor.name}</p>
+          <div className="mt-4 space-y-3 text-sm text-muted-foreground">
+            <p>Instructor: {course.instructor?.name || "Instructor"}</p>
             <p>Duration: {course.duration} minutes</p>
-            <p>Lessons: {course._count.lessons}</p>
-            <p>Quizzes: {course._count.quizzes}</p>
+            <p>Lessons: {course._count?.lessons ?? 0}</p>
+            <p>Quizzes: {course._count?.quizzes ?? 0}</p>
           </div>
 
           {/* Admin actions or student enrollment */}
@@ -156,7 +159,7 @@ export default function CourseDetails({ isAdmin = false }) {
               {course.status !== "ARCHIVED" && (
                 <Link
                   to={`/admin/courses/${course.id}/edit`}
-                  className="block rounded-lg bg-indigo-600 px-4 py-3 text-center font-medium text-white transition hover:bg-indigo-700"
+                  className="block rounded-lg bg-primary px-4 py-3 text-center font-medium text-primary-foreground transition hover:bg-primary-hover"
                 >
                   Edit Course
                 </Link>
@@ -164,15 +167,14 @@ export default function CourseDetails({ isAdmin = false }) {
 
               <Link
                 to={`/admin/courses/${course.id}/lessons`}
-                className="block rounded-lg border border-indigo-600 px-4 py-3 text-center font-medium text-indigo-600 transition hover:bg-indigo-50"
+                className="block rounded-lg border border-primary px-4 py-3 text-center font-medium text-primary transition hover:bg-primary-soft"
               >
                 Manage Lessons
               </Link>
 
               <Link
                 to={`/admin/courses/${course.id}/quizzes`}
-                className="inline-block rounded-lg bg-violet-600
-             px-4 py-2 font-medium text-white"
+                className="block rounded-lg border border-primary px-4 py-3 text-center font-medium text-primary transition hover:bg-primary-soft"
               >
                 Manage Quizzes
               </Link>

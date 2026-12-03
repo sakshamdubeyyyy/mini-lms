@@ -1,9 +1,9 @@
 const statusStyles = {
-  DRAFT: "bg-amber-100 text-amber-700",
+  DRAFT: "bg-warning-soft text-warning",
 
-  PUBLISHED: "bg-emerald-100 text-emerald-700",
+  PUBLISHED: "bg-success-soft text-success",
 
-  ARCHIVED: "bg-slate-100 text-slate-600",
+  ARCHIVED: "bg-surface-secondary text-muted-foreground",
 };
 
 export default function CourseStatusBadge({ status }) {

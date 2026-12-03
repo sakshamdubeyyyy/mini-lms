@@ -1,3 +1,5 @@
+import LoadingSpinner from "../common/LoadingSpinner";
+import { ClipboardList } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { getCourseQuizzes } from "../../api/quiz.api";
@@ -32,22 +34,25 @@ export default function CourseQuizzes({ courseId }) {
     };
   }, [courseId]);
 
-  if (loading) return <p>Loading quizzes...</p>;
+  if (loading) return <LoadingSpinner message="Loading assessments..." />;
 
   if (error) {
     return (
-      <p role="alert" className="text-red-600">
+      <p role="alert" className="text-destructive">
         {error}
       </p>
     );
   }
 
   return (
-    <section className="mt-10 space-y-5">
-      <h2 className="text-2xl font-bold">Quizzes and Assessments</h2>
+    <section className="mt-8 space-y-5 rounded-2xl border border-border border-border bg-surface p-5 shadow-card sm:p-6">
+      <h2 className="text-2xl font-bold">
+        <ClipboardList size={22} className="mr-2 inline text-primary" />
+        Quizzes and Assessments
+      </h2>
 
       {quizzes.length === 0 ? (
-        <p className="text-gray-500">
+        <p className="text-muted-foreground">
           No quizzes are available for this course yet.
         </p>
       ) : (

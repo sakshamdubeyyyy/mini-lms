@@ -1,3 +1,4 @@
+import { tooltipProps } from "./chartTheme";
 import {
   ResponsiveContainer,
   PieChart,
@@ -7,7 +8,12 @@ import {
   Legend,
 } from "recharts";
 
-const defaultColors = ["#6366f1", "#22c55e", "#f59e0b", "#94a3b8"];
+const defaultColors = [
+  "var(--lms-chart-1)",
+  "var(--lms-chart-2)",
+  "var(--lms-chart-4)",
+  "var(--lms-muted-foreground)",
+];
 
 export default function DistributionChart({
   title,
@@ -18,14 +24,14 @@ export default function DistributionChart({
 
   return (
     <section
-      className="rounded-2xl border border-slate-200
-                 bg-white p-5 shadow-sm"
+      className="rounded-2xl border border-border
+                 bg-surface p-5 shadow-card"
     >
       <h2 className="text-lg font-semibold">{title}</h2>
 
       {total === 0 ? (
         <div className="flex h-64 items-center justify-center">
-          <p className="text-sm text-slate-500">No data available</p>
+          <p className="text-sm text-muted-foreground">No data available</p>
         </div>
       ) : (
         <div className="mt-4 h-64 w-full">
@@ -44,7 +50,7 @@ export default function DistributionChart({
                 ))}
               </Pie>
 
-              <Tooltip />
+              <Tooltip {...tooltipProps} />
               <Legend />
             </PieChart>
           </ResponsiveContainer>

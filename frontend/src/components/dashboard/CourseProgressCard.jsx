@@ -1,12 +1,13 @@
+import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { BookOpen, ArrowRight, CheckCircle2 } from "lucide-react";
 
 import ProgressBar from "./ProgressBar";
 
 const statusStyles = {
-  COMPLETED: "bg-green-100 text-green-700",
-  IN_PROGRESS: "bg-indigo-100 text-indigo-700",
-  NOT_STARTED: "bg-slate-100 text-slate-600",
+  COMPLETED: "bg-success-soft text-success",
+  IN_PROGRESS: "bg-primary-soft text-primary",
+  NOT_STARTED: "bg-surface-secondary text-muted-foreground",
 };
 
 const statusLabels = {
@@ -16,12 +17,15 @@ const statusLabels = {
 };
 
 export default function CourseProgressCard({ course }) {
+  const reduced = useReducedMotion();
   const isCompleted = course.status === "COMPLETED";
 
   return (
-    <article
+    <motion.article
+      layout={!reduced}
+      whileHover={reduced ? undefined : { y: -4 }}
       className="overflow-hidden rounded-2xl border
-                 border-slate-200 bg-white shadow-sm"
+                 border-border bg-surface shadow-card transition-shadow hover:shadow-elevated"
     >
       {course.thumbnail ? (
         <img
@@ -50,11 +54,11 @@ export default function CourseProgressCard({ course }) {
 
         <h3 className="mt-3 text-lg font-semibold">{course.title}</h3>
 
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-muted-foreground">
           By {course.instructor?.name || "Instructor"}
         </p>
 
-        <p className="mt-4 text-sm text-slate-600">
+        <p className="mt-4 text-sm text-muted-foreground">
           {course.completedLessons} of {course.totalLessons} lessons completed
         </p>
 
@@ -63,7 +67,7 @@ export default function CourseProgressCard({ course }) {
         </div>
 
         {course.nextLesson && (
-          <p className="mt-4 text-sm text-slate-500">
+          <p className="mt-4 text-sm text-muted-foreground">
             Next: {course.nextLesson.title}
           </p>
         )}
@@ -72,9 +76,9 @@ export default function CourseProgressCard({ course }) {
           to={`/student/courses/${course.courseId}/learn`}
           className="mt-5 flex w-full items-center
                      justify-center gap-2 rounded-xl
-                     bg-indigo-600 px-4 py-3
-                     font-medium text-white
-                     hover:bg-indigo-700"
+                     bg-primary px-4 py-3
+                     font-medium text-primary-foreground
+                     hover:bg-primary-hover"
         >
           {isCompleted ? (
             <>
@@ -89,6 +93,6 @@ export default function CourseProgressCard({ course }) {
           )}
         </Link>
       </div>
-    </article>
+    </motion.article>
   );
 }

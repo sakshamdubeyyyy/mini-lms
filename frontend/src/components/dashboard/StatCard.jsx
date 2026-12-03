@@ -1,12 +1,12 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 const colorStyles = {
-  indigo: "bg-indigo-100 text-indigo-600",
-  green: "bg-green-100 text-green-600",
-  amber: "bg-amber-100 text-amber-600",
-  purple: "bg-purple-100 text-purple-600",
-  blue: "bg-blue-100 text-blue-600",
-  rose: "bg-rose-100 text-rose-600",
+  indigo: "bg-primary-soft text-primary",
+  green: "bg-success-soft text-success",
+  amber: "bg-warning-soft text-warning",
+  purple: "bg-accent-soft text-accent",
+  blue: "bg-info-soft text-info",
+  rose: "bg-destructive-soft text-destructive",
 };
 
 export default function StatCard({
@@ -16,13 +16,15 @@ export default function StatCard({
   color = "indigo",
   description,
 }) {
+  const reduced = useReducedMotion();
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={reduced ? false : { opacity: 0, y: 12 }}
+      whileHover={reduced ? undefined : { y: -3 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
-      className="rounded-2xl border border-slate-200
-                 bg-white p-5 shadow-sm"
+      className="rounded-2xl border border-border
+                 bg-surface p-5 shadow-card transition-shadow hover:shadow-elevated"
     >
       <div className="flex items-center justify-between">
         <div
@@ -34,12 +36,14 @@ export default function StatCard({
         </div>
       </div>
 
-      <p className="mt-4 text-sm font-medium text-slate-500">{title}</p>
+      <p className="mt-4 text-sm font-medium text-muted-foreground">{title}</p>
 
-      <h3 className="mt-1 text-3xl font-bold text-slate-900">{value}</h3>
+      <h3 className="mt-1 text-3xl font-bold tracking-tight tabular-nums text-foreground">
+        {value}
+      </h3>
 
       {description && (
-        <p className="mt-2 text-xs text-slate-500">{description}</p>
+        <p className="mt-2 text-xs text-muted-foreground">{description}</p>
       )}
     </motion.div>
   );
