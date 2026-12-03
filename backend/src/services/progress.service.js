@@ -1,44 +1,17 @@
 import prisma from "../config/database.js";
 import { ApiError } from "../utils/api-error.js";
+import {
+  calculateCourseProgress,
+  syncEnrollmentStatus,
+} from "../utils/enrollment-status.js";
 
 export const getCourseProgress = async (userId, courseId, db = prisma) => {
-  const [totalLessons, completedLessons] = await Promise.all([
-    db.lesson.count({
-      where: {
-        courseId,
-      },
-    }),
-
-    db.lessonProgress.count({
-      where: {
-        userId,
-        completed: true,
-        lesson: {
-          courseId,
-        },
-      },
-    }),
-  ]);
-
-  const percentage =
-    totalLessons === 0
-      ? 0
-      : Math.round((completedLessons / totalLessons) * 100);
-
-  const isCompleted = totalLessons > 0 && completedLessons === totalLessons;
-
-  return {
-    courseId,
-    totalLessons,
-    completedLessons,
-    remainingLessons: totalLessons - completedLessons,
-    percentage,
-    isCompleted,
-  };
+  return calculateCourseProgress(userId, courseId, db);
 };
 
 export const markLessonCompleted = async (userId, courseId, lessonId) => {
   return prisma.$transaction(async (tx) => {
+    // 1. Validate lesson existence
     const lesson = await tx.lesson.findFirst({
       where: {
         id: lessonId,
@@ -50,6 +23,7 @@ export const markLessonCompleted = async (userId, courseId, lessonId) => {
       throw new ApiError(404, "Lesson not found");
     }
 
+    // 2. Validate student enrollment
     const enrollment = await tx.enrollment.findUnique({
       where: {
         userId_courseId: {
@@ -63,6 +37,7 @@ export const markLessonCompleted = async (userId, courseId, lessonId) => {
       throw new ApiError(403, "You are not enrolled in this course");
     }
 
+    // 3. Check existing lesson progress
     const existingProgress = await tx.lessonProgress.findUnique({
       where: {
         userId_lessonId: {
@@ -72,6 +47,7 @@ export const markLessonCompleted = async (userId, courseId, lessonId) => {
       },
     });
 
+    // 4. Mark lesson as completed
     if (!existingProgress?.completed) {
       await tx.lessonProgress.upsert({
         where: {
@@ -93,8 +69,10 @@ export const markLessonCompleted = async (userId, courseId, lessonId) => {
       });
     }
 
-    const progress = await getCourseProgress(userId, courseId, tx);
+    // 5. Calculate progress and synchronize enrollment
+    const progress = await syncEnrollmentStatus(userId, courseId, tx);
 
+    // 6. Return updated course progress
     return progress;
   });
 };

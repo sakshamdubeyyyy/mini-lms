@@ -9,6 +9,8 @@ import courseRoutes from "./routes/course.routes.js";
 import enrollmentRoutes from "./routes/enrollment.routes.js";
 import lessonRoutes from "./routes/lesson.routes.js";
 import progressRoutes from "./routes/progress.routes.js";
+import dashboardRoutes from "./routes/dashboard.routes.js";
+import quizRoutes from "./routes/quiz.routes.js";
 import { errorHandler } from "./middleware/error.middleware.js";
 
 const app = express();
@@ -29,10 +31,10 @@ app.use(cookieParser());
 app.use("/api/auth", authRoutes);
 app.use("/api/courses", courseRoutes);
 app.use("/api/enrollments", enrollmentRoutes);
-
 app.use("/api/courses/:courseId/lessons", lessonRoutes);
-
 app.use("/api/progress", progressRoutes);
+app.use("/api/quizzes", quizRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 
 app.get("/", (req, res) => {
   res.json({

@@ -4,6 +4,7 @@ import { getLessons, getLessonById } from "../../api/lesson.api";
 import { getCourseProgress, completeLesson } from "../../api/progress.api";
 import LessonSidebar from "../../components/lessons/LessonSidebar";
 import LessonContent from "../../components/lessons/LessonContent";
+import CourseQuizzes from "../../components/quizzes/CourseQuizzes";
 
 export default function CourseLearning() {
   const { courseId } = useParams();
@@ -146,7 +147,6 @@ export default function CourseLearning() {
     return (
       <div className="space-y-4 p-6">
         <p className="text-red-600">{error}</p>
-
         <Link to="/student/my-courses" className="text-indigo-600">
           Back to My Courses
         </Link>
@@ -163,11 +163,13 @@ export default function CourseLearning() {
       {progress?.isCompleted && (
         <div
           className="rounded-xl border border-green-200
-                        bg-green-50 p-5 text-green-800"
+                   bg-green-50 p-5 text-green-800"
         >
           Congratulations! You have completed all lessons in this course.
         </div>
       )}
+
+      {/* Course lessons section */}
 
       {lessons.length === 0 ? (
         <div className="rounded-xl border p-8 text-center">
@@ -176,7 +178,7 @@ export default function CourseLearning() {
       ) : (
         <div
           className="grid items-start gap-6
-                        lg:grid-cols-[300px_minmax(0,1fr)]"
+                   lg:grid-cols-[300px_minmax(0,1fr)]"
         >
           <LessonSidebar
             lessons={lessons}
@@ -208,6 +210,10 @@ export default function CourseLearning() {
           </div>
         </div>
       )}
+
+      {/* Course quizzes and assessments section */}
+
+      <CourseQuizzes courseId={courseId} />
     </div>
   );
 }

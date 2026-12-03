@@ -1,6 +1,8 @@
 import prisma from "../config/database.js";
 import { ApiError } from "../utils/api-error.js";
 
+import { syncCourseEnrollmentStatuses } from "../utils/enrollment-status.js";
+
 const ensureCourseExists = async (courseId) => {
   const course = await prisma.course.findUnique({
     where: {
@@ -42,25 +44,34 @@ const handleLessonError = (error) => {
   throw error;
 };
 
+// Create lesson
 export const createLesson = async (courseId, data) => {
   await ensureCourseExists(courseId);
 
   try {
-    return await prisma.lesson.create({
-      data: {
-        title: data.title,
-        description: data.description,
-        content: data.content,
-        videoUrl: data.videoUrl,
-        orderIndex: data.orderIndex,
-        courseId,
-      },
+    return await prisma.$transaction(async (tx) => {
+      const lesson = await tx.lesson.create({
+        data: {
+          title: data.title,
+          description: data.description,
+          content: data.content,
+          videoUrl: data.videoUrl,
+          orderIndex: data.orderIndex,
+          courseId,
+        },
+      });
+
+      // Recalculate enrollment statuses
+      await syncCourseEnrollmentStatuses(courseId, tx);
+
+      return lesson;
     });
   } catch (error) {
     handleLessonError(error);
   }
 };
 
+// Get all lessons
 export const getLessons = async (courseId, userId) => {
   const lessons = await prisma.lesson.findMany({
     where: {
@@ -95,6 +106,7 @@ export const getLessons = async (courseId, userId) => {
   }));
 };
 
+// Get lesson by ID
 export const getLessonById = async (courseId, lessonId, userId) => {
   const lesson = await ensureLessonExists(courseId, lessonId);
 
@@ -114,6 +126,7 @@ export const getLessonById = async (courseId, lessonId, userId) => {
   };
 };
 
+// Update lesson
 export const updateLesson = async (courseId, lessonId, data) => {
   await ensureLessonExists(courseId, lessonId);
 
@@ -130,20 +143,26 @@ export const updateLesson = async (courseId, lessonId, data) => {
   }
 };
 
+// Delete lesson
 export const deleteLesson = async (courseId, lessonId) => {
   await ensureLessonExists(courseId, lessonId);
 
   try {
-    await prisma.lesson.delete({
-      where: {
-        id: lessonId,
-        courseId,
-      },
-    });
+    return await prisma.$transaction(async (tx) => {
+      await tx.lesson.delete({
+        where: {
+          id: lessonId,
+          courseId,
+        },
+      });
 
-    return {
-      id: lessonId,
-    };
+      // Recalculate enrollment statuses
+      await syncCourseEnrollmentStatuses(courseId, tx);
+
+      return {
+        id: lessonId,
+      };
+    });
   } catch (error) {
     handleLessonError(error);
   }

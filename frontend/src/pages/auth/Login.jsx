@@ -1,9 +1,5 @@
 import { useState } from "react";
-import {
-  Link,
-  Navigate,
-  useNavigate,
-} from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../hooks/useAuth";
 
@@ -33,13 +29,10 @@ export default function Login() {
         loggedInUser.role === "ADMIN"
           ? "/admin/dashboard"
           : "/student/dashboard",
-        { replace: true }
+        { replace: true },
       );
     } catch (error) {
-      setError(
-        error.response?.data?.message ||
-        "Unable to login"
-      );
+      setError(error.response?.data?.message || "Unable to login");
     } finally {
       setSubmitting(false);
     }
@@ -52,11 +45,7 @@ export default function Login() {
   if (user) {
     return (
       <Navigate
-        to={
-          user.role === "ADMIN"
-            ? "/admin/dashboard"
-            : "/student/dashboard"
-        }
+        to={user.role === "ADMIN" ? "/admin/dashboard" : "/student/dashboard"}
         replace
       />
     );
@@ -64,13 +53,9 @@ export default function Login() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold">
-        Welcome back
-      </h1>
+      <h1 className="text-3xl font-bold">Welcome back</h1>
 
-      <p className="text-slate-500 mt-2 mb-8">
-        Sign in to continue learning.
-      </p>
+      <p className="text-slate-500 mt-2 mb-8">Sign in to continue learning.</p>
 
       {error && (
         <p role="alert" className="text-red-600 mb-4">
@@ -78,10 +63,7 @@ export default function Login() {
         </p>
       )}
 
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-5"
-      >
+      <form onSubmit={handleSubmit} className="space-y-5">
         <div>
           <label htmlFor="email">Email address</label>
 

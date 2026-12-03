@@ -42,15 +42,9 @@ export default function CourseForm({
   };
 
   return (
-    <form
-      onSubmit={handleSubmit(submit)}
-      className="space-y-6"
-    >
+    <form onSubmit={handleSubmit(submit)} className="space-y-6">
       <div>
-        <label
-          htmlFor="title"
-          className="mb-2 block font-medium"
-        >
+        <label htmlFor="title" className="mb-2 block font-medium">
           Course title *
         </label>
 
@@ -68,16 +62,11 @@ export default function CourseForm({
           className={inputClass}
         />
 
-        <p className="mt-1 text-sm text-red-600">
-          {errors.title?.message}
-        </p>
+        <p className="mt-1 text-sm text-red-600">{errors.title?.message}</p>
       </div>
 
       <div>
-        <label
-          htmlFor="shortDescription"
-          className="mb-2 block font-medium"
-        >
+        <label htmlFor="shortDescription" className="mb-2 block font-medium">
           Short description
         </label>
 
@@ -99,10 +88,7 @@ export default function CourseForm({
       </div>
 
       <div>
-        <label
-          htmlFor="description"
-          className="mb-2 block font-medium"
-        >
+        <label htmlFor="description" className="mb-2 block font-medium">
           Full description *
         </label>
 
@@ -120,17 +106,12 @@ export default function CourseForm({
           className={inputClass}
         />
 
-        <p className="text-sm text-red-600">
-          {errors.description?.message}
-        </p>
+        <p className="text-sm text-red-600">{errors.description?.message}</p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
         <div>
-          <label
-            htmlFor="category"
-            className="mb-2 block font-medium"
-          >
+          <label htmlFor="category" className="mb-2 block font-medium">
             Category *
           </label>
 
@@ -145,24 +126,15 @@ export default function CourseForm({
             className={inputClass}
           />
 
-          <p className="text-sm text-red-600">
-            {errors.category?.message}
-          </p>
+          <p className="text-sm text-red-600">{errors.category?.message}</p>
         </div>
 
         <div>
-          <label
-            htmlFor="level"
-            className="mb-2 block font-medium"
-          >
+          <label htmlFor="level" className="mb-2 block font-medium">
             Difficulty level
           </label>
 
-          <select
-            id="level"
-            {...register("level")}
-            className={inputClass}
-          >
+          <select id="level" {...register("level")} className={inputClass}>
             <option value="BEGINNER">Beginner</option>
             <option value="INTERMEDIATE">Intermediate</option>
             <option value="ADVANCED">Advanced</option>
@@ -172,10 +144,7 @@ export default function CourseForm({
       </div>
 
       <div>
-        <label
-          htmlFor="duration"
-          className="mb-2 block font-medium"
-        >
+        <label htmlFor="duration" className="mb-2 block font-medium">
           Duration (minutes)
         </label>
 
@@ -190,22 +159,16 @@ export default function CourseForm({
             min: 0,
             max: 100000,
             validate: (value) =>
-              Number.isInteger(value) ||
-              "Duration must be a whole number",
+              Number.isInteger(value) || "Duration must be a whole number",
           })}
           className={inputClass}
         />
 
-        <p className="text-sm text-red-600">
-          {errors.duration?.message}
-        </p>
+        <p className="text-sm text-red-600">{errors.duration?.message}</p>
       </div>
 
       <div>
-        <label
-          htmlFor="thumbnail"
-          className="mb-2 block font-medium"
-        >
+        <label htmlFor="thumbnail" className="mb-2 block font-medium">
           Thumbnail URL
         </label>
 
@@ -222,9 +185,7 @@ export default function CourseForm({
           className={inputClass}
         />
 
-        <p className="text-sm text-red-600">
-          {errors.thumbnail?.message}
-        </p>
+        <p className="text-sm text-red-600">{errors.thumbnail?.message}</p>
 
         {thumbnail && /^https?:\/\//i.test(thumbnail) && (
           <img

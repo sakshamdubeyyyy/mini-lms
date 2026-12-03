@@ -28,6 +28,12 @@ import AdminLessons from "./pages/admin/AdminLessons";
 import CreateLesson from "./pages/admin/CreateLesson";
 import EditLesson from "./pages/admin/EditLesson";
 
+import AdminQuizzes from "./pages/admin/quizzes/AdminQuizzes";
+import ManageQuiz from "./pages/admin/quizzes/ManageQuiz";
+import TakeQuiz from "./pages/student/quizzes/TakeQuiz";
+import QuizResult from "./pages/student/quizzes/QuizResult";
+import QuizAttempts from "./pages/student/quizzes/QuizAttempts";
+
 export default function App() {
   return (
     <>
@@ -81,6 +87,12 @@ export default function App() {
             path="/admin/courses/:courseId/lessons/:lessonId/edit"
             element={<EditLesson />}
           />
+          <Route
+            path="/admin/courses/:courseId/quizzes"
+            element={<AdminQuizzes />}
+          />
+
+          <Route path="/admin/quizzes/:quizId" element={<ManageQuiz />} />
         </Route>
 
         {/* Student Routes */}
@@ -95,6 +107,18 @@ export default function App() {
           <Route
             path="/student/courses/:courseId/learn"
             element={<CourseLearning />}
+          />
+
+          <Route path="/student/quizzes/:quizId" element={<TakeQuiz />} />
+
+          <Route
+            path="/student/quizzes/:quizId/attempts"
+            element={<QuizAttempts />}
+          />
+
+          <Route
+            path="/student/quiz-results/:attemptId"
+            element={<QuizResult />}
           />
         </Route>
 

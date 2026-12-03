@@ -168,6 +168,14 @@ export default function CourseDetails({ isAdmin = false }) {
               >
                 Manage Lessons
               </Link>
+
+              <Link
+                to={`/admin/courses/${course.id}/quizzes`}
+                className="inline-block rounded-lg bg-violet-600
+             px-4 py-2 font-medium text-white"
+              >
+                Manage Quizzes
+              </Link>
             </div>
           ) : (
             course.status === "PUBLISHED" && (

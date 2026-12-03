@@ -1,10 +1,5 @@
 import { useState } from "react";
-import {
-  Link,
-  useNavigate,
-  Navigate,
-} from "react-router-dom";
-
+import { Link, useNavigate, Navigate } from "react-router-dom";
 import { registerUser } from "../../api/auth.api";
 import { useAuth } from "../../hooks/useAuth";
 
@@ -71,8 +66,8 @@ export default function Register() {
     } catch (error) {
       setError(
         error.response?.data?.errors?.[0]?.message ||
-        error.response?.data?.message ||
-        "Registration failed"
+          error.response?.data?.message ||
+          "Registration failed",
       );
     } finally {
       setSubmitting(false);
@@ -84,11 +79,7 @@ export default function Register() {
   if (user) {
     return (
       <Navigate
-        to={
-          user.role === "ADMIN"
-            ? "/admin/dashboard"
-            : "/student/dashboard"
-        }
+        to={user.role === "ADMIN" ? "/admin/dashboard" : "/student/dashboard"}
         replace
       />
     );
@@ -96,9 +87,7 @@ export default function Register() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold">
-        Create an account
-      </h1>
+      <h1 className="text-3xl font-bold">Create an account</h1>
 
       <p className="text-slate-500 mt-2 mb-8">
         Start your learning journey today.
@@ -110,15 +99,10 @@ export default function Register() {
         </p>
       )}
 
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-4"
-      >
+      <form onSubmit={handleSubmit} className="space-y-4">
         {fields.map((field) => (
           <div key={field.name}>
-            <label htmlFor={field.name}>
-              {field.label}
-            </label>
+            <label htmlFor={field.name}>{field.label}</label>
 
             <input
               id={field.name}
@@ -144,9 +128,7 @@ export default function Register() {
           className="w-full bg-slate-950 text-white
             rounded-lg p-3 disabled:opacity-50"
         >
-          {submitting
-            ? "Creating account..."
-            : "Create account"}
+          {submitting ? "Creating account..." : "Create account"}
         </button>
       </form>
 
