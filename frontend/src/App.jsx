@@ -1,8 +1,10 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-
 import { Toaster } from "react-hot-toast";
 
+// Layouts
 import AuthLayout from "./layouts/AuthLayout";
+
+// Phase 2 – Authentication and Authorization
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import AdminDashboard from "./pages/admin/AdminDashboard";
@@ -17,6 +19,15 @@ import EditCourse from "./components/courses/EditCourse";
 import CourseCatalog from "./pages/student/CourseCatalog";
 import CourseDetails from "./components/courses/CourseDetails";
 
+// Phase 4 – Student Enrollment and Learning
+import MyCourses from "./pages/student/MyCourses";
+import CourseLearning from "./pages/student/CourseLearning";
+
+// Phase 4 – Admin Lesson Management
+import AdminLessons from "./pages/admin/AdminLessons";
+import CreateLesson from "./pages/admin/CreateLesson";
+import EditLesson from "./pages/admin/EditLesson";
+
 export default function App() {
   return (
     <>
@@ -28,6 +39,7 @@ export default function App() {
       />
 
       <Routes>
+        {/* Default Route */}
         <Route path="/" element={<Navigate to="/login" replace />} />
 
         {/* Authentication Routes */}
@@ -39,8 +51,10 @@ export default function App() {
 
         {/* Admin Routes */}
         <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
+          {/* Admin Dashboard */}
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
 
+          {/* Phase 3 – Course Management */}
           <Route path="/admin/courses" element={<AdminCourses />} />
 
           <Route path="/admin/courses/create" element={<CreateCourse />} />
@@ -51,11 +65,37 @@ export default function App() {
             path="/admin/courses/:id"
             element={<CourseDetails isAdmin />}
           />
+
+          {/* Phase 4 – Lesson Management */}
+          <Route
+            path="/admin/courses/:courseId/lessons"
+            element={<AdminLessons />}
+          />
+
+          <Route
+            path="/admin/courses/:courseId/lessons/create"
+            element={<CreateLesson />}
+          />
+
+          <Route
+            path="/admin/courses/:courseId/lessons/:lessonId/edit"
+            element={<EditLesson />}
+          />
         </Route>
 
         {/* Student Routes */}
         <Route element={<ProtectedRoute allowedRoles={["STUDENT"]} />}>
+          {/* Student Dashboard */}
           <Route path="/student/dashboard" element={<StudentDashboard />} />
+
+          {/* Phase 4 – Student Enrollment */}
+          <Route path="/student/my-courses" element={<MyCourses />} />
+
+          {/* Phase 4 – Course Learning and Progress */}
+          <Route
+            path="/student/courses/:courseId/learn"
+            element={<CourseLearning />}
+          />
         </Route>
 
         {/* Shared Course Routes */}

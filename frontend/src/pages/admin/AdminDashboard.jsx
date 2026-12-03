@@ -15,28 +15,35 @@ export default function AdminDashboard() {
   };
 
   return (
-    <div className="p-8">
+    <div className="space-y-6 p-8">
       <h1 className="text-3xl font-bold">Admin Dashboard</h1>
 
-      <p>Welcome, {user.name}</p>
-      <p>Role: {user.role}</p>
+      <div>
+        <p>Welcome, {user.name}</p>
+        <p>Role: {user.role}</p>
+      </div>
 
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p role="alert" className="text-red-600">
+          {error}
+        </p>
+      )}
 
-      <Link
-        to="/admin/courses"
-        className="rounded-lg bg-indigo-600 px-5 py-3 text-white"
-      >
-        Manage courses
-      </Link>
+      <div className="flex flex-wrap items-center gap-4">
+        <Link
+          to="/admin/courses"
+          className="rounded-lg bg-indigo-600 px-5 py-3 font-medium text-white transition hover:bg-indigo-700"
+        >
+          Manage Courses
+        </Link>
 
-      <button
-        onClick={handleLogout}
-        className="bg-slate-950 text-white
-          px-4 py-2 rounded-lg mt-5"
-      >
-        Logout
-      </button>
+        <button
+          onClick={handleLogout}
+          className="rounded-lg bg-slate-950 px-5 py-3 font-medium text-white transition hover:bg-slate-800"
+        >
+          Logout
+        </button>
+      </div>
     </div>
   );
 }

@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-
 import { ArrowLeft, BookOpen, Clock, User } from "lucide-react";
 
 import { getCourseById, getAdminCourseById } from "../../api/course.api.js";
 
 import LoadingSpinner from "../../components/common/LoadingSpinner.jsx";
-
-import CourseStatusBadge from "../../components/courses/CourseStatusBadge.jsx";
+import CourseStatusBadge from "./CourseStatusBadge.jsx";
+import EnrollButton from "./EnrollButton.jsx";
 
 export default function CourseDetails({ isAdmin = false }) {
   const { id } = useParams();
@@ -60,11 +59,13 @@ export default function CourseDetails({ isAdmin = false }) {
 
   return (
     <main className="mx-auto max-w-7xl space-y-8 p-6">
+      {/* Back navigation */}
       <Link to={backPath} className="flex items-center gap-2 text-slate-500">
         <ArrowLeft size={18} />
         Back to courses
       </Link>
 
+      {/* Course hero section */}
       <section className="rounded-3xl bg-indigo-950 p-10 text-white">
         <div className="flex items-center gap-4">
           <span className="text-sm text-indigo-200">{course.category}</span>
@@ -98,8 +99,10 @@ export default function CourseDetails({ isAdmin = false }) {
         </div>
       </section>
 
+      {/* Course details layout */}
       <div className="grid gap-8 lg:grid-cols-3">
         <section className="space-y-6 lg:col-span-2">
+          {/* About course */}
           <div className="rounded-2xl border bg-white p-6">
             <h2 className="text-2xl font-bold">About this course</h2>
 
@@ -108,16 +111,23 @@ export default function CourseDetails({ isAdmin = false }) {
             </p>
           </div>
 
+          {/* Course content */}
           <div className="rounded-2xl border bg-white p-6">
             <h2 className="text-2xl font-bold">Course content</h2>
 
             <p className="mt-4 text-slate-500">
-              {course._count.lessons} lessons available. Lesson access will be
-              implemented in a later phase.
+              {course._count.lessons} lessons available.
             </p>
+
+            {!isAdmin && (
+              <p className="mt-2 text-sm text-slate-500">
+                Enrollment is required to access course lessons.
+              </p>
+            )}
           </div>
         </section>
 
+        {/* Course information sidebar */}
         <aside className="h-fit rounded-2xl border bg-white p-5">
           {course.thumbnail ? (
             <img
@@ -140,22 +150,31 @@ export default function CourseDetails({ isAdmin = false }) {
             <p>Quizzes: {course._count.quizzes}</p>
           </div>
 
+          {/* Admin actions or student enrollment */}
           {isAdmin ? (
-            course.status !== "ARCHIVED" && (
+            <div className="mt-6 space-y-3">
+              {course.status !== "ARCHIVED" && (
+                <Link
+                  to={`/admin/courses/${course.id}/edit`}
+                  className="block rounded-lg bg-indigo-600 px-4 py-3 text-center font-medium text-white transition hover:bg-indigo-700"
+                >
+                  Edit Course
+                </Link>
+              )}
+
               <Link
-                to={`/admin/courses/${id}/edit`}
-                className="mt-6 block rounded-lg bg-indigo-600 px-4 py-3 text-center text-white"
+                to={`/admin/courses/${course.id}/lessons`}
+                className="block rounded-lg border border-indigo-600 px-4 py-3 text-center font-medium text-indigo-600 transition hover:bg-indigo-50"
               >
-                Edit course
+                Manage Lessons
               </Link>
-            )
+            </div>
           ) : (
-            <button
-              disabled
-              className="mt-6 w-full rounded-lg bg-slate-100 px-4 py-3 text-slate-500"
-            >
-              Enrollment coming soon
-            </button>
+            course.status === "PUBLISHED" && (
+              <div className="mt-6">
+                <EnrollButton courseId={course.id} />
+              </div>
+            )
           )}
         </aside>
       </div>

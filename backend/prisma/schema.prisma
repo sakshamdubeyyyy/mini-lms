@@ -27,6 +27,7 @@ enum CourseStatus {
 enum EnrollmentStatus {
   ACTIVE
   COMPLETED
+  CANCELLED
 }
 
 // COURSE LEVEL
@@ -115,6 +116,7 @@ model Enrollment {
   course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   @@unique([userId, courseId])
+  @@index([courseId])
 }
 
 model LessonProgress {
@@ -129,6 +131,7 @@ model LessonProgress {
   lesson   Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 
   @@unique([userId, lessonId])
+  @@index([lessonId])
 }
 
 model Quiz {

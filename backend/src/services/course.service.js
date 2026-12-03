@@ -18,6 +18,23 @@ const courseInclude = {
   },
 };
 
+const courseDetailsInclude = {
+  ...courseInclude,
+
+  lessons: {
+    select: {
+      id: true,
+      title: true,
+      description: true,
+      orderIndex: true,
+    },
+
+    orderBy: {
+      orderIndex: "asc",
+    },
+  },
+};
+
 export const createCourse = async (data, instructorId) => {
   const course = await prisma.course.create({
     data: {
@@ -135,7 +152,7 @@ export const getCourseById = async (id, isAdmin = false) => {
       }),
     },
 
-    include: courseInclude,
+    include: courseDetailsInclude,
   });
 
   if (!course) {

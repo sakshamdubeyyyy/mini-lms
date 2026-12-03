@@ -30,6 +30,18 @@ export default function StudentDashboard() {
         Explore courses
       </Link>
 
+      <Link
+        to="/student/my-courses"
+        className="block rounded-xl border bg-white p-6
+             shadow-sm transition hover:shadow-md"
+      >
+        <h2 className="text-xl font-semibold">My Courses</h2>
+
+        <p className="mt-2 text-gray-500">
+          View your enrolled courses and continue learning.
+        </p>
+      </Link>
+
       <button
         onClick={handleLogout}
         className="bg-slate-950 text-white
